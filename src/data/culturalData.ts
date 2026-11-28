@@ -128,12 +128,13 @@ export const UI_COPY: Record<
       quickLinks: string;
       contact: string;
       copyright: string;
+      adminCms: string;
     };
   }
 > = {
   vi: {
     brandName: 'Đội Ánh Sao Việt',
-    brandTag: 'Văn Hoá Việt Nam Tại Nhật',
+    brandTag: 'Trực thuộc Hội Người Việt Kobe',
     nav: {
       home: 'Trang chủ',
       news: 'Tin nổi bật',
@@ -146,7 +147,8 @@ export const UI_COPY: Record<
       searchButton: 'Tìm kiếm',
       searchPlaceholder: 'Tìm sự kiện, hoạt động, địa điểm...',
       languageButton: 'Ngôn ngữ',
-      subheadline: 'Quảng bá di sản, nghệ thuật và nhịp sống Việt Nam tại Nhật Bản',
+      subheadline:
+        'Học hỏi – Sáng tạo – Lan tỏa giá trị văn hóa Việt Nam tại Nhật Bản · Trực thuộc Hội Người Việt Kobe',
     },
     ribbon: {
       label: 'Tin nổi bật',
@@ -165,16 +167,16 @@ export const UI_COPY: Record<
     sections: {
       galleryTitle: 'Hình ảnh hoạt động & Chuyên mục',
       gallerySubtitle:
-        'Lưu giữ khoảnh khắc biểu diễn, triển lãm di sản và giao lưu cộng đồng Việt – Nhật qua từng ống kính.',
+        'Lưu giữ khoảnh khắc workshop trải nghiệm, triển lãm theo chủ đề và giao lưu cộng đồng Việt – Nhật qua từng ống kính.',
       pastTitle: 'Biên niên hoạt động đã thực hiện',
       pastSubtitle:
-        'Tổng hợp các chương trình văn hoá tiêu biểu Đội Ánh Sao Việt đã tổ chức thành công tại Tokyo, Osaka, Kyoto và Saitama.',
+        'Tổng hợp các hoạt động văn hóa, workshop trải nghiệm và triển lãm song ngữ tiêu biểu của Đội Văn hóa Ánh Sao Việt.',
       upcomingTitle: 'Sự kiện sắp diễn ra tại Nhật Bản',
       upcomingSubtitle:
-        'Khám phá lịch trình các lễ hội, đêm nhạc dân tộc và workshop thủ công sắp tới để đăng ký tham dự.',
-      aboutTitle: 'Sứ mệnh Đội "Ánh Sao Việt"',
+        'Khám phá lịch trình các workshop trải nghiệm, triển lãm chủ đề và đêm giao lưu văn hóa sắp tới để đăng ký tham dự.',
+      aboutTitle: 'Sứ mệnh Đội Văn hóa “Ánh Sao Việt”',
       aboutSubtitle:
-        'Giữ trọn hồn Việt nơi đất khách — kết nối hai nền văn hoá Việt – Nhật qua nghệ thuật, di sản và những cuộc gặp gỡ chân thành.',
+        'Học hỏi – Sáng tạo – Lan tỏa: cùng tìm hiểu, gìn giữ và đưa nét đẹp văn hóa Việt Nam đến gần hơn với cộng đồng quốc tế và kiều bào tại Nhật Bản.',
       registerBtn: 'Đăng ký tham dự',
       readMoreBtn: 'Xem phóng sự ảnh',
       photosCountSuffix: 'ảnh tư liệu',
@@ -198,39 +200,39 @@ export const UI_COPY: Record<
       formatLabel: 'Hình thức',
       registerTitle: 'Đăng ký tham dự / Đồng hành',
       registerSubtitle:
-        'Điền thông tin để nhận vé mời miễn phí hoặc đăng ký làm tình nguyện viên cùng Đội Ánh Sao Việt.',
+        'Điền thông tin để tham gia workshop, sự kiện hoặc kết nối đồng hành cùng Đội Văn hóa Ánh Sao Việt.',
       fullName: 'Họ và tên',
       email: 'Địa chỉ Email',
-      prefecture: 'Khu vực tại Nhật (VD: Tokyo, Osaka)',
+      prefecture: 'Khu vực tại Nhật (VD: Kobe, Osaka)',
       roleLabel: 'Vai trò tham gia',
-      roleVisitor: 'Khách tham dự sự kiện',
+      roleVisitor: 'Khách tham dự sự kiện / Workshop',
       roleVolunteer: 'Tình nguyện viên hỗ trợ',
-      rolePerformer: 'Ứng tuyển đội nghệ thuật',
+      rolePerformer: 'Đồng hành cùng Đội Ánh Sao Việt',
       noteLabel: 'Lời nhắn thêm (tuỳ chọn)',
       submitBtn: 'Xác nhận đăng ký',
       successTitle: 'Đăng ký thành công',
       successBody:
-        'Ban điều phối Đội Ánh Sao Việt đã ghi nhận thông tin của bạn và sẽ gửi thư xác nhận kèm hướng dẫn chi tiết qua email.',
-      aboutTeamCta: 'Xem chân dung 13 thành viên',
+        'Ban điều phối Đội Văn hóa Ánh Sao Việt đã ghi nhận thông tin của bạn và sẽ liên hệ phản hồi qua email.',
+      aboutTeamCta: 'Xem giới thiệu đội & 13 thành viên',
     },
     aboutPage: {
       breadcrumbHome: 'Trang chủ',
       breadcrumbAbout: 'Giới thiệu',
-      eyebrow: 'Con người & Hành trình tại Nhật Bản',
-      title: 'Giới thiệu Đội “Ánh Sao Việt”',
+      eyebrow: 'Trực thuộc Hội Người Việt Kobe · Thành lập ngày 24/11',
+      title: 'Đội Văn hóa “Ánh Sao Việt”',
       subtitle:
-        'Tập hợp những bạn trẻ Việt Nam năng động đang học tập và làm việc tại Kobe – Kansai và Việt Nam, cùng chung nhịp đập lan toả văn hoá, nghệ thuật và sự tử tế đến cộng đồng Nhật Bản.',
+        'Chúng mình là những người con Việt Nam đang sinh sống và học tập tại Nhật Bản, cùng chung mong muốn tìm hiểu, gìn giữ và đưa nét đẹp văn hóa quê hương đến gần hơn với cộng đồng quốc tế và kiều bào.',
       backToHome: '← Quay lại Trang chủ',
       statsMembersLabel: 'Thành viên nòng cốt',
-      statsHubsLabel: 'Kết nối học thuật & địa bàn',
-      statsHubsValue: 'Kobe · Kansai · VN',
-      statsDivisionsLabel: 'Ban chuyên môn',
+      statsHubsLabel: 'Trực thuộc & Địa bàn',
+      statsHubsValue: 'Hội Người Việt Kobe',
+      statsDivisionsLabel: 'Ngày thành lập',
       leaderSpotlightEyebrow: 'Trưởng nhóm điều phối',
       leaderMessage:
-        '“Mỗi chương trình của Ánh Sao Việt không chỉ là một buổi biểu diễn, mà là lời chào thân thiện của thế hệ trẻ Việt Nam gửi tới bạn bè Nhật Bản bằng tất cả sự chỉn chu và tự hào.”',
+        '“Mỗi thành viên của đội như một ngôi sao nhỏ trên bầu trời Nhật Bản — tỏa sáng theo cách riêng nhưng luôn hướng về cội nguồn để tạo nên chòm sao rực rỡ mang bản sắc Việt.”',
       rosterTitle: 'Đội ngũ 13 Thành viên Ánh Sao Việt',
       rosterSubtitle:
-        'Những gương mặt trẻ đầy nhiệt huyết từ Đại học Kobe, Đại học Khoa học Lưu thông (UMDS) và hậu phương tại Việt Nam.',
+        'Những bạn trẻ đầy nhiệt huyết từ Đại học Kobe, Đại học Khoa học Lưu thông (UMDS) và hậu phương tại Việt Nam.',
       departments: {
         all: 'Tất cả (13)',
         leadership_hr: 'Điều hành & HR',
@@ -242,22 +244,23 @@ export const UI_COPY: Record<
       affiliationLabel: 'Đơn vị / Trường',
       roleLabel: 'Vai trò',
       viewBioLabel: 'Xem giới thiệu',
-      ctaTitle: 'Cùng viết tiếp những trang văn hoá Việt tại Nhật',
+      ctaTitle: 'Cùng chúng mình kết nối và lan tỏa văn hóa Việt!',
       ctaSubtitle:
-        'Chúng tôi luôn chào đón các bạn sinh viên, nghệ sĩ trẻ và tình nguyện viên yêu văn hoá Việt Nam đồng hành trong các sự kiện sắp tới.',
-      ctaButton: 'Đăng ký đồng hành ngay',
+        'Dù bạn là người Việt xa xứ nhớ thanh âm quê nhà hay bạn bè Nhật Bản tò mò về dải đất hình chữ S, Ánh Sao Việt luôn sẵn sàng lắng nghe và đồng hành cùng bạn.',
+      ctaButton: 'Kết nối & Đăng ký tham gia',
     },
     footer: {
       mission:
-        'Đội Ánh Sao Việt — Tổ chức cộng đồng quảng bá văn hoá, nghệ thuật, truyền thống, ẩm thực tại Nhật Bản.',
+        'Đội Văn hóa Ánh Sao Việt (trực thuộc Hội Người Việt Kobe) — Học hỏi, sáng tạo và lan tỏa những giá trị văn hóa Việt Nam tại Nhật Bản.',
       quickLinks: 'Chuyên mục chính',
-      contact: 'Liên hệ & Địa bàn hoạt động',
-      copyright: '© 2026 Đội Ánh Sao Việt tại Nhật Bản - Giữ gìn và lan toả bản sắc Việt.',
+      contact: 'Liên hệ & Kênh chính thức',
+      copyright: '© 2026 Đội Văn hóa Ánh Sao Việt · Hội Người Việt Kobe — Học hỏi · Sáng tạo · Lan tỏa.',
+      adminCms: 'Quản trị CMS',
     },
   },
   ja: {
-    brandName: 'アインサオベト文化隊',
-    brandTag: '日本におけるベトナム文化発信',
+    brandName: 'アッシュ・サオ・ベト',
+    brandTag: '神戸ベトナム人協会 所属',
     nav: {
       home: 'ホーム',
       news: 'お知らせ',
@@ -270,7 +273,7 @@ export const UI_COPY: Record<
       searchButton: 'キーワード検索',
       searchPlaceholder: 'イベント名・地域を検索...',
       languageButton: 'Language',
-      subheadline: 'ベトナムの伝統・芸術・暮らしを心からつたていおります。',
+      subheadline: '日本でベトナム文化の価値を、共に学び、創り、伝えていきます。',
     },
     ribbon: {
       label: 'おすすめ情報',
@@ -289,16 +292,16 @@ export const UI_COPY: Record<
     sections: {
       galleryTitle: 'フォトアーカイブ・特集',
       gallerySubtitle:
-        '東京・大阪・京都など日本各地での舞台公演や文化交流の瞬間を写真記録でご紹介します。',
+        'ワークショップやテーマ別展示など、日本とベトナムのコミュニティをつなぐ活動の記録をご紹介します。',
       pastTitle: 'これまでの主な文化活動',
       pastSubtitle:
-        '日越の架け橋として実施してきたアオザイ公演、伝統音楽、手工芸ワークショップの記録です。',
+        'すべてのコンテンツをベトナム語・日本語の二か国語で発信し、文化を「生きた営み」として伝えてきた歩みです。',
       upcomingTitle: '今後のイベントスケジュール',
       upcomingSubtitle:
-        '開催日時・会場をご確認のうえ、観覧およびボランティア参加にお申し込みいただけます。',
-      aboutTitle: 'アインサオベトの使命',
+        '体験型ワークショップやテーマ別展示の開催日時・会場をご確認のうえ、ぜひお申し込みください。',
+      aboutTitle: 'アッシュ・サオ・ベトの活動方針',
       aboutSubtitle:
-        '異国の空に、ベトナムの心をつむぐ — 芸術と遺産、誠実な出会いを通して日越の架け橋に。',
+        '「学ぶ・創る・伝える」— 一つひとつの体験と、人と人との心のつながりの中でベトナム文化の素晴らしさを広げます。',
       registerBtn: '参加予約する',
       readMoreBtn: '写真レポートを見る',
       photosCountSuffix: '枚の写真',
@@ -320,40 +323,40 @@ export const UI_COPY: Record<
       participantsLabel: '来場者数',
       volunteersLabel: '運営スタッフ',
       formatLabel: '開催形式',
-      registerTitle: 'イベント参加・協力申込',
-      registerSubtitle: '観覧予約または当日ボランティア参加のフォームです。',
+      registerTitle: 'イベント参加・交流申込',
+      registerSubtitle: 'ワークショップ体験、展示観覧、または協力・応援のお申し込みフォームです。',
       fullName: 'お名前',
       email: 'メールアドレス',
-      prefecture: 'お住まいの都道府県（例：東京都）',
+      prefecture: 'お住まいの地域（例：神戸市・関西）',
       roleLabel: '参加区分',
-      roleVisitor: '一般観覧・体験参加',
+      roleVisitor: '一般観覧・ワークショップ参加',
       roleVolunteer: '運営ボランティア',
-      rolePerformer: '文化隊メンバー応募',
+      rolePerformer: '文化チームとの連携・応援',
       noteLabel: 'メッセージ（任意）',
       submitBtn: '申し込む',
       successTitle: '受付が完了しました',
       successBody:
-        'ご登録ありがとうございます。折り返し詳細案内をメールにてお送りいたします。',
-      aboutTeamCta: '13名のメンバー紹介を見る',
+        'ご登録ありがとうございます。折り返しアッシュ・サオ・ベトよりメールにてご案内をお送りいたします。',
+      aboutTeamCta: 'チーム紹介・13名のメンバーを見る',
     },
     aboutPage: {
       breadcrumbHome: 'ホーム',
       breadcrumbAbout: '団体概要',
-      eyebrow: 'メンバー紹介・私たちの歩み',
-      title: 'アインサオベト文化隊について',
+      eyebrow: '神戸ベトナム人協会所属 · 11月24日（ベトナム文化の日）設立',
+      title: 'ベトナム文化チーム「アッシュ・サオ・ベト」',
       subtitle:
-        '神戸・関西圏の大学で学ぶ留学生とベトナムの仲間たちが集い、若々しい感性と誠実な行動力でベトナムの伝統・芸術・温もりを日本社会へ届けています。',
+        '私たちは日本で暮らし、学ぶベトナム人です。「自国の文化を学び、守り、その美しさを国際コミュニティや同胞の皆さんに届けたい」という願いを持って集まりました。',
       backToHome: '← ホームへ戻る',
       statsMembersLabel: 'コアメンバー',
-      statsHubsLabel: '主な活動拠点',
-      statsHubsValue: '神戸・関西・VN',
-      statsDivisionsLabel: '専門チーム',
+      statsHubsLabel: '所属団体',
+      statsHubsValue: '神戸ベトナム人協会',
+      statsDivisionsLabel: '設立記念日',
       leaderSpotlightEyebrow: '代表・リーダー',
       leaderMessage:
-        '「アインサオベトの一つひとつの企画は、単なる舞台公演ではなく、日本の皆様へ心を込めてお届けするベトナムの若者たちからの友好の挨拶です。」',
-      rosterTitle: 'アインサオベトを支える13名のメンバー',
+        '「一人ひとりは日本の空に輝く小さな星。それぞれの輝き方をしながらも故郷に心を向け、みんなで力を合わせてベトナムの魅力を届ける明るい星座を作りたいと願っています。」',
+      rosterTitle: 'アッシュ・サオ・ベトを支える13名のメンバー',
       rosterSubtitle:
-        '神戸大学・流通科学大学を中心に、企画・広報・運営・技術・後方支援を担うフレッシュなメンバーをご紹介します。',
+        '神戸大学・流通科学大学を中心に、企画・広報・運営・技術・後方支援を担うメンバーをご紹介します。',
       departments: {
         all: 'すべて (13)',
         leadership_hr: '代表・HR',
@@ -365,22 +368,23 @@ export const UI_COPY: Record<
       affiliationLabel: '所属',
       roleLabel: '担当',
       viewBioLabel: 'プロフィールを見る',
-      ctaTitle: '次の文化交流ステージを一緒に作りませんか',
+      ctaTitle: '私たちとつながりませんか！',
       ctaSubtitle:
-        'イベント出演、取材・企画、当日ボランティアなど、日本とベトナムをつなぐ仲間を随時募集しています。',
-      ctaButton: '参加・協力を申し込む',
+        '詳しく知らなくても大丈夫です。少しのときめき、小さな関心があれば十分。一緒に語り合い、美しい物語を紡いでいきましょう。',
+      ctaButton: '参加・お問い合わせ',
     },
     footer: {
       mission:
-        'アインサオベト文化隊は、日本各地でベトナム伝統的な文化・芸術を届けています。',
+        'ベトナム文化チーム アッシュ・サオ・ベト（神戸ベトナム人協会所属）— 日本でベトナム文化の価値を、共に学び、創り、伝えていきます。',
       quickLinks: 'メニュー',
-      contact: 'お問い合わせ・拠点',
-      copyright: '© 2026 アインサオベト文化隊 (Anh Sao Viet Japan).',
+      contact: 'お問い合わせ・公式SNS',
+      copyright: '© 2026 アッシュ・サオ・ベト (Ánh Sao Việt) · 学ぶ・創る・伝える #Kobe',
+      adminCms: 'CMS管理',
     },
   },
   en: {
-    brandName: 'Anh Sao Viet Troupe',
-    brandTag: 'Vietnamese Culture in Japan',
+    brandName: 'Anh Sao Viet',
+    brandTag: 'Vietnamese Association in Kobe',
     nav: {
       home: 'Home',
       news: 'Featured News',
@@ -391,9 +395,10 @@ export const UI_COPY: Record<
     },
     hero: {
       searchButton: 'Search',
-      searchPlaceholder: 'Search events, cities, workshops...',
+      searchPlaceholder: 'Search events, workshops, exhibitions...',
       languageButton: 'Language',
-      subheadline: 'Sharing Vietnamese heritage, performing arts, and community warmth across Japan',
+      subheadline:
+        'Learn – Create – Share Vietnamese cultural heritage in Japan · Under the Vietnamese Association in Kobe',
     },
     ribbon: {
       label: 'Highlights',
@@ -412,16 +417,16 @@ export const UI_COPY: Record<
     sections: {
       galleryTitle: 'Photo Stories & Curated Features',
       gallerySubtitle:
-        'Documenting our stage performances, heritage exhibitions, and Vietnam–Japan community exchanges.',
+        'Documenting our bilingual hands-on workshops, themed exhibitions, and Vietnam–Japan community exchanges.',
       pastTitle: 'Chronicle of Completed Activities',
       pastSubtitle:
-        'Highlights from our cultural showcases across Tokyo, Osaka, Kyoto, and Saitama.',
+        'Highlights from our cultural workshops and bilingual exhibitions led by the Anh Sao Viet Cultural Team.',
       upcomingTitle: 'Upcoming Events in Japan',
       upcomingSubtitle:
-        'Explore dates, venues, and reserve your spot for upcoming festivals and hands-on workshops.',
+        'Explore dates, venues, and reserve your spot for upcoming themed exhibitions and craft workshops.',
       aboutTitle: 'Mission of Anh Sao Viet',
       aboutSubtitle:
-        'Carrying Vietnam’s living spirit across Japan — uniting two cultures through performing arts, heritage, and sincere encounters.',
+        'Learn – Create – Share: preserving Vietnam’s living heritage and bringing it closer to international communities and overseas Vietnamese in Japan.',
       registerBtn: 'Reserve Spot',
       readMoreBtn: 'View Photo Story',
       photosCountSuffix: 'photos',
@@ -445,36 +450,36 @@ export const UI_COPY: Record<
       formatLabel: 'Program Type',
       registerTitle: 'Event Registration & Volunteer Form',
       registerSubtitle:
-        'Reserve your complimentary seat or join our volunteer crew at upcoming events in Japan.',
+        'Reserve your spot for an upcoming workshop or connect with Anh Sao Viet Cultural Team.',
       fullName: 'Full Name',
       email: 'Email Address',
-      prefecture: 'Prefecture in Japan (e.g., Tokyo, Osaka)',
+      prefecture: 'City / Area in Japan (e.g., Kobe, Osaka)',
       roleLabel: 'Participation Role',
-      roleVisitor: 'Event Guest / Workshop Participant',
+      roleVisitor: 'Workshop / Event Guest',
       roleVolunteer: 'Event Volunteer',
-      rolePerformer: 'Join Cultural Performance Team',
+      rolePerformer: 'Collaborate with Anh Sao Viet',
       noteLabel: 'Additional Notes (optional)',
       submitBtn: 'Confirm Registration',
       successTitle: 'Registration Confirmed',
       successBody:
-        'Thank you! Our coordination team has received your registration and will email venue details shortly.',
-      aboutTeamCta: 'Meet Our 13 Team Members',
+        'Thank you! Anh Sao Viet Cultural Team has received your registration and will email details shortly.',
+      aboutTeamCta: 'Team Story & 13 Members',
     },
     aboutPage: {
       breadcrumbHome: 'Home',
       breadcrumbAbout: 'About Us',
-      eyebrow: 'Our People & Youthful Spirit in Japan',
-      title: 'About Anh Sao Viet Cultural Troupe',
+      eyebrow: 'Vietnamese Association in Kobe · Founded Nov 24 (Vietnam Culture Day)',
+      title: 'Anh Sao Viet Cultural Team',
       subtitle:
-        'Driven by Vietnamese university students across Kobe and Kansai alongside dedicated collaborators in Vietnam, we bring heritage, creative storytelling, and heartfelt friendship to Japan.',
+        'We are young Vietnamese living and studying in Japan united by a shared purpose: exploring, preserving, and bringing the beauty of our homeland’s culture closer to international neighbors and fellow Vietnamese abroad.',
       backToHome: '← Back to Home',
       statsMembersLabel: 'Core Members',
-      statsHubsLabel: 'Academic & Cultural Hubs',
-      statsHubsValue: 'Kobe · Kansai · VN',
-      statsDivisionsLabel: 'Functional Teams',
+      statsHubsLabel: 'Affiliation',
+      statsHubsValue: 'VN Assoc. in Kobe',
+      statsDivisionsLabel: 'Founded Date',
       leaderSpotlightEyebrow: 'Team Leader',
       leaderMessage:
-        '“Every program we stage is more than a performance — it is a sincere cultural handshake from young Vietnamese friends living and studying in Japan.”',
+        '“Each member is like a small star in Japan’s sky — shining in our own way while always looking toward our roots, coming together as a bright constellation sharing Vietnamese identity.”',
       rosterTitle: 'Meet the 13 Voices of Anh Sao Viet',
       rosterSubtitle:
         'Students and young professionals from Kobe University, University of Marketing and Distribution Sciences (UMDS), and Vietnam.',
@@ -489,17 +494,18 @@ export const UI_COPY: Record<
       affiliationLabel: 'Affiliation',
       roleLabel: 'Role',
       viewBioLabel: 'View bio',
-      ctaTitle: 'Co-create the next Vietnamese cultural story in Japan',
+      ctaTitle: 'Connect & celebrate Vietnamese culture with us!',
       ctaSubtitle:
-        'Whether as a performer, storyteller, designer, or festival volunteer, there is always room for your voice in Anh Sao Viet.',
-      ctaButton: 'Join Our Team',
+        'Whether you miss the familiar sounds and flavors of home or are a Japanese friend curious to discover Vietnam, a small spark of interest is all it takes to begin.',
+      ctaButton: 'Connect & Join Us',
     },
     footer: {
       mission:
-        'Anh Sao Viet Cultural Troupe has promoted Vietnamese heritage, performing arts, and friendship across Japan.',
+        'Anh Sao Viet Cultural Team (under the Vietnamese Association in Kobe) — Learn, create, and share Vietnamese cultural values across Japan.',
       quickLinks: 'Navigation',
-      contact: 'Contact & Hubs',
-      copyright: '© 2026 Anh Sao Viet Cultural Troupe Japan.',
+      contact: 'Contact & Official Channels',
+      copyright: '© 2026 Anh Sao Viet Cultural Team · Vietnamese Association in Kobe — Learn · Create · Share.',
+      adminCms: 'Admin CMS',
     },
   },
 };
@@ -544,7 +550,7 @@ export const CULTURAL_ACTIVITIES: CulturalActivity[] = [
         'Nhiều gia đình Nhật Bản bày tỏ sự thích thú trước kỹ thuật dệt lụa và sự hoà quyện tinh tế giữa sắc đỏ son, vàng kim với cảnh sắc mùa lá phong.',
       ],
       ja: [
-        '爽やかな秋晴れの上野公園文化広場にて、アインサオベトは「東洋の絹の彩り」をテーマに、手刺繍の蓮模様や五身アオザイ（アオザイ・グー・タン）を披露しました。',
+        '爽やかな秋晴れの上野公園文化広場にて、アッシュ・サオ・ベトは「東洋の絹の彩り」をテーマに、手刺繍の蓮模様や五身アオザイ（アオザイ・グー・タン）を披露しました。',
         'ベトナム語と日本語のバイリンガル解説を交えながら、伝統衣装の歴史的背景を紹介し、来場者の皆様にはベトナムの菅笠（ノンラー）を手にした記念撮影体験も楽しんでいただきました。',
       ],
       en: [
@@ -628,7 +634,7 @@ export const CULTURAL_ACTIVITIES: CulturalActivity[] = [
         'Khán giả đặc biệt ấn tượng với sự giao thoa kiến trúc mái gỗ truyền thống Nhật Bản và sắc đèn lồng rực rỡ của Việt Nam khi màn đêm buông xuống.',
       ],
       ja: [
-        '京都での東アジア文化交流祭にて、アインサオベトはホイアンから取り寄せた絹提灯と光の蓮を用いた創作伝統舞踊「古都の蓮香」を上演しました。',
+        '京都での東アジア文化交流祭にて、アッシュ・サオ・ベトはホイアンから取り寄せた絹提灯と光の蓮を用いた創作伝統舞踊「古都の蓮香」を上演しました。',
         '日本の伝統的な木造建築とベトナムの温かな提灯の灯りが調和し、多くの来場者から温かい拍手が送られました。',
       ],
       en: [
@@ -1135,20 +1141,20 @@ export const CALENDAR_SCHEDULE: CalendarScheduleItem[] = [
     year: 2026,
     type: 'rehearsal',
     title: {
-      vi: 'Họp tổng kết tháng 11 & chuẩn bị Lễ hội Đông',
-      ja: '11月定例会議・冬祭り企画準備',
-      en: 'Monthly Planning & Winter Festival Prep',
+      vi: 'Ngày Văn hóa Việt Nam 24/11 — Kỷ niệm thành lập Đội Ánh Sao Việt',
+      ja: '11月24日 ベトナム文化の日・アッシュ・サオ・ベト設立記念',
+      en: 'Vietnam Culture Day (Nov 24) — Anh Sao Viet Founding Anniversary',
     },
     venue: {
-      vi: 'Trực tuyến & Trụ sở Tokyo',
-      ja: '東京拠点・オンライン併用',
-      en: 'Tokyo Hub & Online',
+      vi: 'Hội Người Việt Kobe, Hyogo',
+      ja: '神戸ベトナム人協会（兵庫県）',
+      en: 'Vietnamese Association in Kobe, Hyogo',
     },
-    timeRange: '20:00 – 21:30',
+    timeRange: '19:00 – 21:00',
     admission: {
-      vi: 'Nội bộ đội',
-      ja: '隊員向け',
-      en: 'Members Only',
+      vi: 'Nội bộ & Khách mời',
+      ja: '隊員・関係者向け',
+      en: 'Team & Guests',
     },
   },
   {
@@ -1260,7 +1266,7 @@ export const HERO_TILES_BY_LANG: Record<Language, string[][]> = {
     ['V', 'I', 'Ệ', 'T'],
   ],
   ja: [
-    ['ア', 'イ', 'ン'],
+    ['ア', 'ッ', 'シ', 'ュ'],
     ['サ', 'オ'],
     ['ベ', 'ト'],
   ],
@@ -1275,56 +1281,155 @@ export const TEAM_DIVISIONS = [
   {
     index: '01',
     title: {
-      vi: 'Nghệ thuật Biểu diễn',
-      ja: '伝統舞踊・音楽',
-      en: 'Performing Arts',
+      vi: 'Học hỏi',
+      ja: '学ぶ（まなぶ）',
+      en: 'Learn',
     },
     description: {
-      vi: 'Múa dân gian và hoà tấu nhạc cụ truyền thống trên sân khấu Nhật Bản.',
-      ja: '蓮の舞や伝統楽器の音色を日本各地の舞台へ。',
-      en: 'Folk dance and acoustic zither ensembles across Japan.',
+      vi: 'Nghiên cứu, thảo luận sâu về lịch sử, phong tục, làng nghề và đời sống ba miền Việt Nam.',
+      ja: 'ベトナムの歴史・風習・伝統・暮らしを共に研究し、民族文化の魂を深く理解します。',
+      en: 'Researching history, customs, craft villages, and daily life across Northern, Central, and Southern Vietnam.',
     },
   },
   {
     index: '02',
     title: {
-      vi: 'Di sản & Trang phục',
-      ja: '衣装・文化展示',
-      en: 'Heritage & Dress',
+      vi: 'Sáng tạo',
+      ja: '創る（つくる）',
+      en: 'Create',
     },
     description: {
-      vi: 'Gìn giữ Áo Dài, cổ phục Việt và trưng bày tinh hoa làng nghề.',
-      ja: 'アオザイと伝統工芸品の美しさを丁寧にご紹介。',
-      en: 'Preserving silk Áo Dài and artisanal craft exhibits.',
+      vi: 'Chuyển hóa kiến thức di sản thành những hoạt động trải nghiệm gần gũi, hiện đại và đầy cảm hứng.',
+      ja: '学んだ知識を、身近で楽しい体験型の企画や展示アイデアへと形にしていきます。',
+      en: 'Transforming heritage research into approachable, creative cultural programs and fresh experiences.',
     },
   },
   {
     index: '03',
     title: {
-      vi: 'Workshop Thủ công',
+      vi: 'Workshop Trải nghiệm',
       ja: '体験ワークショップ',
-      en: 'Craft Workshops',
+      en: 'Hands-on Workshops',
     },
     description: {
-      vi: 'Vẽ nón lá, gấp hoa sen và thưởng thức trà Việt cùng bạn bè Nhật.',
-      ja: 'ノンラー絵付けや蓮茶を通して心通う体験を。',
-      en: 'Conical hat painting, lotus folding, and tea tastings.',
+      vi: 'Thực hành khảm xà cừ, làm đồ thủ công truyền thống với phần hướng dẫn song ngữ Việt – Nhật.',
+      ja: '螺鈿細工や伝統工芸体験など、ベトナム語・日本語の二か国語で楽しめる体験教室を開催。',
+      en: 'Bilingual Vietnamese–Japanese sessions featuring mother-of-pearl inlay and traditional crafts.',
     },
   },
   {
     index: '04',
     title: {
-      vi: 'Kết nối Cộng đồng',
-      ja: '地域・国際交流',
-      en: 'Community Bridges',
+      vi: 'Triển lãm Theo Chủ đề',
+      ja: 'テーマ別展示',
+      en: 'Themed Exhibitions',
     },
     description: {
-      vi: 'Đồng hành cùng địa phương và trường học lan toả tình hữu nghị.',
-      ja: '自治体や大学と連携し、温かな交流の輪を広げる。',
-      en: 'Partnering with schools and cities for lasting friendship.',
+      vi: 'Giới thiệu trang phục dân tộc, thủ công mỹ nghệ và lễ hội ba miền đến cộng đồng Việt – Nhật.',
+      ja: '民族衣装・工芸品・北部・中部・南部の祭りなど、テーマ別の展示で日越コミュニティをつなぎます。',
+      en: 'Curated displays of traditional dress, artisanal crafts, and regional festivals of Vietnam.',
     },
   },
 ];
+
+export const OFFICIAL_TEAM_STORY: Record<
+  Language,
+  {
+    sectionEyebrow: string;
+    sectionTitle: string;
+    cards: { index: string; title: string; body: string }[];
+    livingCultureNote: string;
+    contacts: { label: string; value: string; href?: string }[];
+  }
+> = {
+  vi: {
+    sectionEyebrow: 'Câu chuyện & Định hướng',
+    sectionTitle: 'Vì sao chúng mình là Đội Văn hóa “Ánh Sao Việt”?',
+    cards: [
+      {
+        index: '01',
+        title: 'Ý nghĩa tên gọi “Ánh Sao Việt”',
+        body: 'Mỗi thành viên của đội như một ngôi sao nhỏ trên bầu trời Nhật Bản — luôn tỏa sáng theo cách riêng nhưng vẫn luôn hướng về cội nguồn. Khi đồng hành cùng nhau, chúng mình mong muốn tạo nên một chòm sao đủ rực rỡ để mang bản sắc Việt lan tỏa rộng rãi hơn.',
+      },
+      {
+        index: '02',
+        title: 'Lý do thành lập (Ngày 24/11)',
+        body: 'Ra đời vào Ngày Văn hóa Việt Nam 24/11 và trực thuộc Hội Người Việt Kobe, đội mong muốn đưa những giá trị đặc sắc về lịch sử, phong tục, nghệ thuật, làng nghề, lễ hội và đời sống ba miền — vượt ra ngoài những hình ảnh quen thuộc như áo dài, phở hay bánh mì.',
+      },
+      {
+        index: '03',
+        title: 'Học hỏi – Sáng tạo – Lan tỏa',
+        body: 'Kết nối cộng đồng Việt – Nhật qua hai hình thức chính: Workshop trải nghiệm (khảm xà cừ, làm đồ thủ công truyền thống...) và Triển lãm theo chủ đề (trang phục, thủ công mỹ nghệ, lễ hội ba miền...), tất cả đều trình bày song ngữ Việt – Nhật.',
+      },
+    ],
+    livingCultureNote:
+      'Với Ánh Sao Việt, văn hóa không chỉ là những kiến thức nằm yên trên trang giấy, mà là nhịp sống được cảm nhận qua từng trải nghiệm và sự gắn kết chân thành giữa người với người.',
+    contacts: [
+      { label: 'Trực thuộc', value: 'Hội Người Việt Kobe' },
+      { label: 'Email', value: 'anhsaoviet2411@gmail.com' },
+      { label: 'Facebook', value: 'Ánh Sao Việt', href: 'https://www.facebook.com/profile.php?id=61596532415076' },
+      { label: 'Instagram', value: '@anhsaoviet2411', href: 'https://www.instagram.com/anhsaoviet2411' },
+    ],
+  },
+  ja: {
+    sectionEyebrow: 'ストーリー・活動方針',
+    sectionTitle: 'なぜ「アッシュ・サオ・ベト（Ánh Sao Việt）」なのか？',
+    cards: [
+      {
+        index: '01',
+        title: '「Ánh Sao Việt」の名前に込めた想い',
+        body: 'チームのメンバー一人ひとりは、日本の空に輝く小さな星のような存在です。それぞれの輝き方をしながらも、いつも故郷に心を向けています。みんなで力を合わせることで、ベトナムの魅力をもっと広く届けられる明るい星座を作りたいと願っています。',
+      },
+      {
+        index: '02',
+        title: '立ち上げの背景（11月24日設立）',
+        body: '神戸ベトナム人協会に所属し、11月24日「ベトナム文化の日」に正式設立。アオザイやフォー、バインミーだけでなく、ベトナム北部・中部・南部の歴史・風習・芸術・伝統工芸の村・祭り・暮らしの豊かな価値を届けています。',
+      },
+      {
+        index: '03',
+        title: '精神：「学ぶ・創る・伝える」',
+        body: '深く学び、身近で楽しい企画へと創り、ワークショップ（螺鈿細工・伝統工芸体験など）とテーマ別展示（民族衣装・工芸品・三地域の祭りなど）の二本柱で発信。すべてベトナム語・日本語の二か国語でお届けします。',
+      },
+    ],
+    livingCultureNote:
+      'アッシュ・サオ・ベトにとって、文化とは本の中に眠る知識ではなく、一つひとつの体験と、人と人との心のつながりの中で感じられる「生きた営み」です。',
+    contacts: [
+      { label: '所属', value: '神戸ベトナム人協会' },
+      { label: 'Email', value: 'anhsaoviet2411@gmail.com' },
+      { label: 'Facebook', value: 'Ánh Sao Việt', href: 'https://www.facebook.com/profile.php?id=61596532415076' },
+      { label: 'Instagram', value: '@anhsaoviet2411', href: 'https://www.instagram.com/anhsaoviet2411' },
+    ],
+  },
+  en: {
+    sectionEyebrow: 'Our Story & Direction',
+    sectionTitle: 'Why We Are “Anh Sao Viet” Cultural Team',
+    cards: [
+      {
+        index: '01',
+        title: 'Meaning Behind “Anh Sao Viet”',
+        body: 'Each member is like a small star in Japan’s sky — shining in their own unique way while always looking toward our homeland. Together, we strive to form a radiant constellation carrying Vietnamese cultural identity further across Japan.',
+      },
+      {
+        index: '02',
+        title: 'Founded Nov 24 — Vietnam Culture Day',
+        body: 'Operating under the Vietnamese Association in Kobe, we look beyond familiar icons like Áo Dài, Phở, or Bánh Mì to share the deep richness of history, customs, arts, craft villages, festivals, and life across Vietnam’s three regions.',
+      },
+      {
+        index: '03',
+        title: 'Learn – Create – Share',
+        body: 'We bridge Vietnamese and Japanese communities through two bilingual pillars: hands-on workshops (mother-of-pearl inlay, traditional crafts) and themed exhibitions (traditional attire, fine crafts, and regional festivals).',
+      },
+    ],
+    livingCultureNote:
+      'To Anh Sao Viet, culture is never static text on a page — it is a living rhythm felt through shared experiences and sincere human connection.',
+    contacts: [
+      { label: 'Affiliation', value: 'Vietnamese Association in Kobe' },
+      { label: 'Email', value: 'anhsaoviet2411@gmail.com' },
+      { label: 'Facebook', value: 'Ánh Sao Việt', href: 'https://www.facebook.com/profile.php?id=61596532415076' },
+      { label: 'Instagram', value: '@anhsaoviet2411', href: 'https://www.instagram.com/anhsaoviet2411' },
+    ],
+  },
+};
 
 export const TEAM_MEMBERS: TeamMember[] = [
   {
@@ -1684,7 +1789,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     avatarPosition: 'object-top',
     bio: {
       vi: 'Xây dựng nền tảng web đa ngôn ngữ và công cụ số giúp lưu trữ hình ảnh, lịch trình sự kiện Ánh Sao Việt.',
-      ja: '多言語Webサイトの構築とデジタル運用を担当し、アインサオベトの活動記録をオンラインで届けています。',
+      ja: '多言語Webサイトの構築とデジタル運用を担当し、アッシュ・サオ・ベトの活動記録をオンラインで届けています。',
       en: 'Architects the troupe’s multilingual web platform and digital archives so every event story is easy to explore.',
     },
   },

@@ -37,7 +37,11 @@ export function PastActivitiesSection({
             </p>
           </div>
           <div className="text-[15px] text-stone-500 tabular-nums shrink-0">
-            Tokyo · Kyoto · Osaka · Saitama
+            {language === 'ja'
+              ? '神戸ベトナム人協会 · 関西'
+              : language === 'en'
+                ? 'Vietnamese Association in Kobe · Kansai'
+                : 'Hội Người Việt Kobe · Kansai, Nhật Bản'}
           </div>
         </div>
 

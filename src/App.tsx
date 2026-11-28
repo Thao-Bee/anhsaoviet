@@ -6,6 +6,7 @@ import type {
   PageView,
 } from './types/cultural';
 import { CALENDAR_SCHEDULE, CULTURAL_ACTIVITIES } from './data/culturalData';
+import { subscribeToPublishedPosts } from './lib/postsService';
 import { Header } from './components/Header';
 import { HeroBanner } from './components/HeroBanner';
 import { NewsRibbon } from './components/NewsRibbon';
@@ -16,14 +17,21 @@ import { PastActivitiesSection } from './components/PastActivitiesSection';
 import { UpcomingEventsSection } from './components/UpcomingEventsSection';
 import { AboutTeamSection } from './components/AboutTeamSection';
 import { AboutUsPage } from './components/AboutUsPage';
+import { AdminCmsPage } from './components/AdminCmsPage';
 import { ActivityDetailModal, EventRegistrationModal } from './components/Modals';
 import { Footer } from './components/Footer';
 
+function resolveInitialPage(): PageView {
+  if (typeof window === 'undefined') return 'home';
+  if (window.location.hash === '#about') return 'about';
+  if (window.location.hash === '#admin') return 'admin';
+  return 'home';
+}
+
 export default function App() {
   const [language, setLanguage] = useState<Language>('vi');
-  const [activePage, setActivePage] = useState<PageView>(() =>
-    typeof window !== 'undefined' && window.location.hash === '#about' ? 'about' : 'home'
-  );
+  const [activePage, setActivePage] = useState<PageView>(resolveInitialPage);
+  const [cloudPosts, setCloudPosts] = useState<CulturalActivity[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<ActivityCategory>('all');
   const [activeActivity, setActiveActivity] = useState<CulturalActivity | null>(null);
   const [registerOpen, setRegisterOpen] = useState(false);
@@ -34,9 +42,18 @@ export default function App() {
   }, [language]);
 
   useEffect(() => {
+    const unsubscribe = subscribeToPublishedPosts((posts) => {
+      setCloudPosts(posts);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  useEffect(() => {
     const onHashChange = () => {
       if (window.location.hash === '#about') {
         setActivePage('about');
+      } else if (window.location.hash === '#admin') {
+        setActivePage('admin');
       } else if (window.location.hash) {
         setActivePage('home');
       }
@@ -45,17 +62,20 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  const featuredSlides = useMemo(
-    () => CULTURAL_ACTIVITIES.filter((item) => item.featured),
-    []
-  );
+  const hasCloudData = cloudPosts.length > 0;
+  const activities = hasCloudData ? cloudPosts : CULTURAL_ACTIVITIES;
+
+  const featuredSlides = useMemo(() => {
+    const marked = activities.filter((item) => item.featured);
+    return marked.length > 0 ? marked : activities.slice(0, 3);
+  }, [activities]);
 
   const ribbonItems = useMemo(
     () => [
-      ...CULTURAL_ACTIVITIES.filter((a) => a.status === 'upcoming'),
-      ...CULTURAL_ACTIVITIES.filter((a) => a.status === 'completed').slice(0, 2),
+      ...activities.filter((a) => a.status === 'upcoming'),
+      ...activities.filter((a) => a.status === 'completed').slice(0, 2),
     ],
-    []
+    [activities]
   );
 
   const handleOpenRegisterForEvent = (eventTitle: string) => {
@@ -90,6 +110,14 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const navigateToAdmin = useCallback(() => {
+    setActivePage('admin');
+    if (window.location.hash !== '#admin') {
+      window.history.replaceState(null, '', '#admin');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   const handleViewAllNews = () => {
     setSelectedCategory('all');
     const el = document.getElementById('gallery-archive');
@@ -105,6 +133,7 @@ export default function App() {
         activePage={activePage}
         onNavigateHomeSection={navigateToHomeSection}
         onNavigateAbout={navigateToAbout}
+        onNavigateAdmin={navigateToAdmin}
         onOpenRegister={() => handleOpenRegisterForEvent('')}
       />
 
@@ -116,13 +145,21 @@ export default function App() {
             onNavigateHome={() => navigateToHomeSection('top')}
             onOpenRegister={() => handleOpenRegisterForEvent('')}
           />
+        ) : activePage === 'admin' ? (
+          <AdminCmsPage
+            language={language}
+            cloudPosts={cloudPosts}
+            hasCloudData={hasCloudData}
+            onNavigateHome={() => navigateToHomeSection('top')}
+            onPreviewActivity={setActiveActivity}
+          />
         ) : (
           <>
             {/* Curved Arch Hero Banner */}
             <HeroBanner
               language={language}
               onChangeLanguage={setLanguage}
-              activities={CULTURAL_ACTIVITIES}
+              activities={activities}
               onSelectActivity={setActiveActivity}
             />
 
@@ -147,7 +184,7 @@ export default function App() {
 
                   <ActivityGalleryGrid
                     language={language}
-                    activities={CULTURAL_ACTIVITIES}
+                    activities={activities}
                     selectedCategory={selectedCategory}
                     onSelectCategory={setSelectedCategory}
                     onSelectActivity={setActiveActivity}
@@ -159,7 +196,7 @@ export default function App() {
                   <EventCalendarSidebar
                     language={language}
                     scheduleItems={CALENDAR_SCHEDULE}
-                    activities={CULTURAL_ACTIVITIES}
+                    activities={activities}
                     onSelectActivity={setActiveActivity}
                     onOpenRegisterForEvent={handleOpenRegisterForEvent}
                   />
@@ -170,7 +207,7 @@ export default function App() {
             {/* Past Activities Photo Chronicle */}
             <PastActivitiesSection
               language={language}
-              activities={CULTURAL_ACTIVITIES}
+              activities={activities}
               onSelectActivity={setActiveActivity}
             />
 
@@ -178,7 +215,7 @@ export default function App() {
             <UpcomingEventsSection
               language={language}
               scheduleItems={CALENDAR_SCHEDULE}
-              activities={CULTURAL_ACTIVITIES}
+              activities={activities}
               onSelectActivity={setActiveActivity}
               onOpenRegisterForEvent={handleOpenRegisterForEvent}
             />
@@ -197,6 +234,7 @@ export default function App() {
         language={language}
         onNavigateHomeSection={navigateToHomeSection}
         onNavigateAbout={navigateToAbout}
+        onNavigateAdmin={navigateToAdmin}
       />
 
       {/* Photo Gallery & Editorial Story Reader Modal */}
@@ -217,4 +255,5 @@ export default function App() {
     </div>
   );
 }
+
 

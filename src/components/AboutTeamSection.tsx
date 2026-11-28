@@ -17,10 +17,10 @@ export function AboutTeamSection({
 
   const signatureMark =
     language === 'vi'
-      ? 'Thành lập tại Tokyo từ 2021 · 11 tỉnh thành Nhật Bản'
+      ? 'Thành lập 24/11 (Ngày Văn hóa Việt Nam) · Trực thuộc Hội Người Việt Kobe'
       : language === 'ja'
-        ? '2021年東京設立 · 日本11都道府県で活動'
-        : 'Founded in Tokyo, 2021 · Active across 11 Japanese Prefectures';
+        ? '11月24日（ベトナム文化の日）設立 · 神戸ベトナム人協会所属'
+        : 'Founded Nov 24 (Vietnam Culture Day) · Affiliated with Vietnamese Association in Kobe';
 
   return (
     <section

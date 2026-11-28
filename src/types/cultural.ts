@@ -45,6 +45,8 @@ export interface CulturalActivity {
     format: LocalizedText;
   };
   featured?: boolean;
+  published?: boolean;
+  source?: 'cloud' | 'seed';
 }
 
 export interface CalendarScheduleItem {
@@ -61,7 +63,15 @@ export interface CalendarScheduleItem {
   linkedActivityId?: string;
 }
 
-export type PageView = 'home' | 'about';
+export type PageView = 'home' | 'about' | 'admin';
+
+export interface AdminAllowlistEntry {
+  id: string;
+  email: string;
+  displayName: string;
+  role: 'owner' | 'editor';
+  addedByEmail: string;
+}
 
 export type TeamDepartment =
   | 'all'

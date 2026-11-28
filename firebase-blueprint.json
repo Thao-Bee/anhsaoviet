@@ -1,0 +1,258 @@
+{
+  "entities": {
+    "LocalizedText": {
+      "title": "LocalizedText",
+      "description": "Trilingual text map supporting Vietnamese, Japanese, and English.",
+      "type": "object",
+      "properties": {
+        "vi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Vietnamese text"
+        },
+        "ja": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Japanese text"
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "English text"
+        }
+      },
+      "required": ["vi", "ja", "en"]
+    },
+    "LocalizedParagraphs": {
+      "title": "LocalizedParagraphs",
+      "description": "Trilingual paragraph arrays for article body content.",
+      "type": "object",
+      "properties": {
+        "vi": {
+          "type": "array",
+          "description": "Vietnamese body paragraphs"
+        },
+        "ja": {
+          "type": "array",
+          "description": "Japanese body paragraphs"
+        },
+        "en": {
+          "type": "array",
+          "description": "English body paragraphs"
+        }
+      },
+      "required": ["vi", "ja", "en"]
+    },
+    "ActivityMetrics": {
+      "title": "ActivityMetrics",
+      "description": "Attendance and program format summary for an activity post.",
+      "type": "object",
+      "properties": {
+        "participants": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Participant or seat count"
+        },
+        "volunteers": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Staff or team member count"
+        },
+        "format": {
+          "type": "object",
+          "$ref": "LocalizedText",
+          "description": "Program format in 3 languages"
+        }
+      },
+      "required": ["participants", "volunteers", "format"]
+    },
+    "CulturalPost": {
+      "title": "CulturalPost",
+      "description": "Cultural activity, news report, or photo essay published by Anh Sao Viet.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Post document identifier"
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "pattern": "^[a-z0-9\\-]+$",
+          "description": "URL-friendly slug"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["performance", "exhibition", "workshop", "community"],
+          "description": "Activity category"
+        },
+        "categoryLabel": {
+          "type": "object",
+          "$ref": "LocalizedText",
+          "description": "Category display label in 3 languages"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["completed", "upcoming"],
+          "description": "Whether the activity is completed or upcoming"
+        },
+        "dateISO": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "ISO date YYYY-MM-DD"
+        },
+        "displayDate": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24,
+          "description": "Display date string"
+        },
+        "location": {
+          "type": "object",
+          "$ref": "LocalizedText",
+          "description": "Venue location in 3 languages"
+        },
+        "title": {
+          "type": "object",
+          "$ref": "LocalizedText",
+          "description": "Post headline in 3 languages"
+        },
+        "subtitle": {
+          "type": "object",
+          "$ref": "LocalizedText",
+          "description": "Post subtitle in 3 languages"
+        },
+        "summary": {
+          "type": "object",
+          "$ref": "LocalizedText",
+          "description": "Short editorial summary in 3 languages"
+        },
+        "bodyParagraphs": {
+          "type": "object",
+          "$ref": "LocalizedParagraphs",
+          "description": "Full story paragraphs in 3 languages"
+        },
+        "coverImage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 350000,
+          "description": "Cover image URL or optimized data URI"
+        },
+        "gallery": {
+          "type": "array",
+          "description": "Photo gallery entries (max 6) with trilingual captions"
+        },
+        "metrics": {
+          "type": "object",
+          "$ref": "ActivityMetrics",
+          "description": "Event attendance and format details"
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Highlight in featured carousel"
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Public visibility flag"
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Creator Firebase Auth UID"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-update timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "slug",
+        "category",
+        "categoryLabel",
+        "status",
+        "dateISO",
+        "displayDate",
+        "location",
+        "title",
+        "subtitle",
+        "summary",
+        "bodyParagraphs",
+        "coverImage",
+        "gallery",
+        "metrics",
+        "featured",
+        "published",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminAllowlistEntry": {
+      "title": "AdminAllowlistEntry",
+      "description": "Approved Executive Board member permitted to sign into the Admin CMS.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 180,
+          "description": "Lowercase Google account email"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Board member display name"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "editor"],
+          "description": "CMS permission tier"
+        },
+        "addedByEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 180,
+          "description": "Email of the admin who approved this entry"
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when added"
+        }
+      },
+      "required": ["email", "displayName", "role", "addedByEmail", "addedAt"]
+    }
+  },
+  "firestore": {
+    "/posts/{postId}": {
+      "schema": { "$ref": "CulturalPost" },
+      "description": "Published cultural news, activity chronicles, and photo galleries."
+    },
+    "/adminAllowlist/{adminKey}": {
+      "schema": { "$ref": "AdminAllowlistEntry" },
+      "description": "Executive Board Google email allowlist for Admin CMS access."
+    }
+  }
+}

@@ -22,6 +22,35 @@
       scroll-behavior: auto;
     }
   }
+
+  ::selection {
+    background-color: #f4d293;
+    color: #1c1917;
+  }
+
+  footer::selection,
+  footer *::selection,
+  .dark-selection::selection,
+  .dark-selection *::selection,
+  [class*="bg-[#483a2c]"]::selection,
+  [class*="bg-[#483a2c]"] *::selection,
+  [class*="bg-[#57493c]"]::selection,
+  [class*="bg-[#57493c]"] *::selection,
+  [class*="bg-[#2b2118]"]::selection,
+  [class*="bg-[#2b2118]"] *::selection,
+  [class*="bg-[#2c251f]"]::selection,
+  [class*="bg-[#2c251f]"] *::selection,
+  [class*="bg-[#56381e]"]::selection,
+  [class*="bg-[#56381e]"] *::selection,
+  [class*="bg-[#5c3c20]"]::selection,
+  [class*="bg-[#5c3c20]"] *::selection,
+  [class*="bg-[#3d2817]"]::selection,
+  [class*="bg-[#3d2817]"] *::selection,
+  [class*="bg-[#4e2c15]"]::selection,
+  [class*="bg-[#4e2c15]"] *::selection {
+    background-color: #e07000;
+    color: #ffffff;
+  }
 }
 
 .tabular-nums {

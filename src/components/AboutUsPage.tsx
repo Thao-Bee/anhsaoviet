@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import type { Language, TeamDepartment, TeamMember } from '../types/cultural';
-import { TEAM_MEMBERS, UI_COPY } from '../data/culturalData';
+import { OFFICIAL_TEAM_STORY, TEAM_MEMBERS, UI_COPY } from '../data/culturalData';
 import { SafeImage } from './SafeImage';
 
 interface AboutUsPageProps {
@@ -40,6 +40,7 @@ export function AboutUsPage({
 
   const copy = UI_COPY[language];
   const about = copy.aboutPage;
+  const story = OFFICIAL_TEAM_STORY[language];
 
   const leader = useMemo(
     () => TEAM_MEMBERS.find((m) => m.highlight) ?? TEAM_MEMBERS[0],
@@ -183,7 +184,7 @@ export function AboutUsPage({
                 </div>
                 <div className="p-3.5 sm:p-4 text-center">
                   <div className="font-serif text-2xl sm:text-3xl font-semibold text-[#56381e] tabular-nums">
-                    04
+                    24/11
                   </div>
                   <div className="mt-1 text-sm sm:text-[15px] text-stone-600 leading-snug">
                     {about.statsDivisionsLabel}
@@ -191,6 +192,72 @@ export function AboutUsPage({
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Official Team Story & Direction */}
+      <section className="max-w-[1180px] mx-auto px-4 sm:px-6 pt-12 sm:pt-14">
+        <div className="border-b border-stone-200 pb-5">
+          <p className="text-[15px] uppercase tracking-[0.16em] text-[#8f7546] font-semibold">
+            {story.sectionEyebrow}
+          </p>
+          <h2 className="mt-1.5 font-serif text-2xl sm:text-3xl font-semibold text-stone-900 text-balance">
+            {story.sectionTitle}
+          </h2>
+        </div>
+
+        <div className="mt-7 grid grid-cols-1 md:grid-cols-3 gap-6">
+          {story.cards.map((card) => (
+            <article
+              key={card.index}
+              className="bg-[#faf8f4] border border-stone-200 rounded-[4px] p-6 flex flex-col justify-between"
+            >
+              <div>
+                <div className="font-serif italic text-lg text-[#8f7546] tabular-nums">
+                  {card.index}
+                </div>
+                <h3 className="mt-1.5 font-serif text-xl font-semibold text-stone-900 leading-snug">
+                  {card.title}
+                </h3>
+                <p className="mt-3 text-[15px] sm:text-base text-stone-700 leading-relaxed">
+                  {card.body}
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div className="mt-7 bg-[#f8f5ef] border border-stone-200 rounded-[4px] p-6 sm:p-8">
+          <blockquote className="font-serif text-lg sm:text-xl text-stone-800 leading-relaxed text-center max-w-4xl mx-auto text-balance">
+            “{story.livingCultureNote}”
+          </blockquote>
+
+          <div className="mt-6 pt-5 border-t border-stone-300/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-[15px]">
+            {story.contacts.map((item) => (
+              <div
+                key={item.label}
+                className="bg-white border border-stone-200/90 rounded-[3px] px-4 py-3"
+              >
+                <div className="text-xs uppercase tracking-wider text-[#8f7546] font-semibold">
+                  {item.label}
+                </div>
+                {item.href ? (
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1 inline-block font-medium text-[#56381e] underline underline-offset-4 decoration-stone-300 hover:decoration-[#e07000] hover-pumpkin-item origin-left break-all"
+                  >
+                    {item.value}
+                  </a>
+                ) : (
+                  <div className="mt-1 font-medium text-stone-900 break-all">
+                    {item.value}
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
         </div>
       </section>

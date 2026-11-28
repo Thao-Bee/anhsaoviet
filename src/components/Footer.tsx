@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronUp, Mail, MapPin } from 'lucide-react';
+import { ChevronUp, Instagram, Lock, Mail, MapPin, Share2 } from 'lucide-react';
 import type { Language } from '../types/cultural';
 import { UI_COPY } from '../data/culturalData';
 
@@ -7,12 +7,14 @@ interface FooterProps {
   language: Language;
   onNavigateHomeSection: (sectionId?: string) => void;
   onNavigateAbout: () => void;
+  onNavigateAdmin: () => void;
 }
 
 export function Footer({
   language,
   onNavigateHomeSection,
   onNavigateAbout,
+  onNavigateAdmin,
 }: FooterProps) {
   const [showTop, setShowTop] = useState(false);
   const copy = UI_COPY[language];
@@ -28,6 +30,13 @@ export function Footer({
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const orgLocation =
+    language === 'ja'
+      ? '神戸ベトナム人協会 所属 · 兵庫県神戸市'
+      : language === 'en'
+        ? 'Vietnamese Association in Kobe · Kobe, Hyogo'
+        : 'Hội Người Việt Kobe · Kobe, Hyogo';
 
   return (
     <>
@@ -99,21 +108,51 @@ export function Footer({
               <h3 className="text-[15px] uppercase tracking-widest text-stone-400 font-semibold">
                 {copy.footer.contact}
               </h3>
-              <div className="mt-3.5 space-y-3 text-[15px] sm:text-base text-stone-300">
+              <div className="mt-3.5 space-y-2.5 text-[15px] sm:text-base text-stone-300">
                 <div className="flex items-start gap-2.5">
                   <MapPin className="w-4 h-4 text-[#e07000] shrink-0 mt-1" aria-hidden="true" />
-                  <span>Tokyo · Yokohama · Osaka · Kyoto · Nagoya</span>
+                  <span>{orgLocation}</span>
                 </div>
                 <div className="flex items-center gap-2.5">
                   <Mail className="w-4 h-4 text-[#e07000] shrink-0" aria-hidden="true" />
                   <span>anhsaoviet2411@gmail.com</span>
                 </div>
+                <div className="flex items-center gap-2.5">
+                  <Share2 className="w-4 h-4 text-[#e07000] shrink-0" aria-hidden="true" />
+                  <a
+                    href="https://www.facebook.com/profile.php?id=61596532415076"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover-pumpkin-item origin-left underline underline-offset-4 decoration-stone-500 hover:decoration-[#e07000]"
+                  >
+                    Facebook: Ánh Sao Việt
+                  </a>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <Instagram className="w-4 h-4 text-[#e07000] shrink-0" aria-hidden="true" />
+                  <a
+                    href="https://www.instagram.com/anhsaoviet2411"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover-pumpkin-item origin-left underline underline-offset-4 decoration-stone-500 hover:decoration-[#e07000]"
+                  >
+                    Instagram: @anhsaoviet2411
+                  </a>
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="mt-9 pt-6 border-t border-white/10 text-[15px] text-stone-400">
-            {copy.footer.copyright}
+          <div className="mt-9 pt-6 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[15px] text-stone-400">
+            <span>{copy.footer.copyright}</span>
+            <button
+              type="button"
+              onClick={onNavigateAdmin}
+              className="inline-flex items-center gap-1.5 text-stone-300 hover:text-[#e07000] transition-colors cursor-pointer self-start sm:self-auto"
+            >
+              <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{copy.footer.adminCms}</span>
+            </button>
           </div>
         </div>
       </footer>

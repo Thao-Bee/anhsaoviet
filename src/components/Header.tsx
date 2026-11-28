@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Lock, Menu, X } from 'lucide-react';
 import type { Language, PageView } from '../types/cultural';
 import { UI_COPY } from '../data/culturalData';
 
@@ -8,6 +8,7 @@ interface HeaderProps {
   activePage: PageView;
   onNavigateHomeSection: (sectionId?: string) => void;
   onNavigateAbout: () => void;
+  onNavigateAdmin: () => void;
   onOpenRegister: () => void;
 }
 
@@ -16,6 +17,7 @@ export function Header({
   activePage,
   onNavigateHomeSection,
   onNavigateAbout,
+  onNavigateAdmin,
   onOpenRegister,
 }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -121,8 +123,22 @@ export function Header({
           ))}
         </nav>
 
-        {/* Zone 3: Single Primary Action + Mobile Drawer Toggle */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Zone 3: Single Primary Action + Subtle Admin Shortcut + Mobile Drawer Toggle */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={onNavigateAdmin}
+            aria-label={copy.footer.adminCms}
+            title={copy.footer.adminCms}
+            className={`hidden lg:inline-flex items-center justify-center w-10 h-10 border rounded-[4px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e07000] ${
+              activePage === 'admin'
+                ? 'border-[#c45b08] bg-amber-50/70 text-[#c45b08]'
+                : 'border-stone-200 text-stone-600 hover:border-[#e07000] hover:text-[#e07000]'
+            }`}
+          >
+            <Lock className="w-4 h-4" aria-hidden="true" />
+          </button>
+
           <button
             type="button"
             onClick={onOpenRegister}
@@ -146,23 +162,6 @@ export function Header({
       {/* Tablet & Mobile Navigation Drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden border-t border-stone-200 bg-white px-4 py-3 shadow-md">
-          <div className="flex items-center gap-3 pb-3 mb-1 border-b border-stone-200">
-            <img
-              src="/assets/aistudio/9f250b5cbe66716eb459158dfbba9b6f_79cff553.jpeg"
-              alt={copy.brandName}
-              referrerPolicy="no-referrer"
-              className="w-14 h-14 rounded-full object-cover border border-[#8f7546]/70 bg-[#fdfbf4] shrink-0"
-            />
-            <div className="min-w-0">
-              <div className="font-serif text-lg font-semibold text-stone-900 truncate">
-                {copy.brandName}
-              </div>
-              <div className="text-sm text-stone-600 truncate">
-                {copy.brandTag}
-              </div>
-            </div>
-          </div>
-
           <nav className="flex flex-col divide-y divide-stone-100">
             {navItems.map((item) => (
               <button
@@ -177,6 +176,20 @@ export function Header({
                 {item.label}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onNavigateAdmin();
+              }}
+              aria-current={activePage === 'admin' ? 'page' : undefined}
+              className={`w-full text-left py-3 px-2 text-base font-medium flex items-center gap-2 hover-pumpkin-item origin-left cursor-pointer ${
+                activePage === 'admin' ? 'text-[#c45b08] font-semibold' : 'text-stone-700'
+              }`}
+            >
+              <Lock className="w-4 h-4 shrink-0 text-[#8f7546]" aria-hidden="true" />
+              <span>{copy.footer.adminCms}</span>
+            </button>
           </nav>
           <div className="pt-3 mt-1 border-t border-stone-200 sm:hidden">
             <button
