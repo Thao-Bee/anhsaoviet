@@ -66,12 +66,23 @@ interface AdminCmsPageProps {
 type EditorTab = 'posts' | 'members' | 'admins';
 type FormLang = 'vi' | 'ja';
 
+const LEGACY_DEPT_LABELS: Record<string, string> = {
+  leadership_hr: 'Điều hành & Nhân sự',
+  content: 'Ban Nội dung (Content)',
+  event_finance: 'Sự kiện & Tài chính',
+  tech_logistics: 'Kỹ thuật & Hậu cần',
+};
+
+function formatDepartmentLabel(dept: string): string {
+  return LEGACY_DEPT_LABELS[dept] || dept;
+}
+
 interface MemberFormState {
   id: string;
   order: number;
   name: string;
   furigana: string;
-  department: Exclude<TeamDepartment, 'all'>;
+  department: string;
   gender: 'male' | 'female';
   avatar: string;
   avatarPosition: 'object-top' | 'object-center' | 'object-bottom';
@@ -88,7 +99,7 @@ function createEmptyMemberForm(nextOrder = 1): MemberFormState {
     order: nextOrder,
     name: '',
     furigana: '',
-    department: 'content',
+    department: '',
     gender: 'female',
     avatar: '',
     avatarPosition: 'object-top',
@@ -111,7 +122,7 @@ function memberToForm(member: TeamMember): MemberFormState {
     order: member.order,
     name: member.name,
     furigana: member.furigana,
-    department: member.department,
+    department: formatDepartmentLabel(member.department),
     gender: member.gender,
     avatar: member.avatar,
     avatarPosition: pos,
@@ -203,6 +214,7 @@ export function AdminCmsPage({
     checked: boolean;
     allowed: boolean;
     role: 'owner' | 'editor' | null;
+    roleTitle?: string;
     isBootstrapped: boolean;
   }>({
     checked: false,
@@ -230,7 +242,7 @@ export function AdminCmsPage({
 
   // Team Members CMS state
   const [memberSearchQuery, setMemberSearchQuery] = useState('');
-  const [memberDeptFilter, setMemberDeptFilter] = useState<TeamDepartment>('all');
+  const [memberDeptFilter, setMemberDeptFilter] = useState<string>('all');
   const [memberEditorOpen, setMemberEditorOpen] = useState(false);
   const [isNewMember, setIsNewMember] = useState(true);
   const [memberFormState, setMemberFormState] = useState<MemberFormState>(() =>
@@ -249,7 +261,7 @@ export function AdminCmsPage({
   const [adminsLoading, setAdminsLoading] = useState(false);
   const [newAdminEmail, setNewAdminEmail] = useState('');
   const [newAdminName, setNewAdminName] = useState('');
-  const [newAdminRole, setNewAdminRole] = useState<'editor' | 'owner'>('editor');
+  const [newAdminRoleTitle, setNewAdminRoleTitle] = useState('');
   const [adminError, setAdminError] = useState('');
 
   const coverFileRef = useRef<HTMLInputElement>(null);
@@ -284,6 +296,7 @@ export function AdminCmsPage({
           checked: true,
           allowed: res.allowed,
           role: res.role,
+          roleTitle: res.roleTitle,
           isBootstrapped: res.isBootstrapped,
         });
       } catch (err) {
@@ -323,11 +336,19 @@ export function AdminCmsPage({
     }
   };
 
+  const isOperator = accessStatus.isBootstrapped;
+
   useEffect(() => {
-    if (accessStatus.allowed && user?.email && activeTab === 'admins') {
+    if (!isOperator && activeTab === 'admins') {
+      setActiveTab('posts');
+    }
+  }, [isOperator, activeTab]);
+
+  useEffect(() => {
+    if (isOperator && accessStatus.allowed && user?.email && activeTab === 'admins') {
       void loadAdmins(user.email);
     }
-  }, [accessStatus.allowed, user?.email, activeTab]);
+  }, [isOperator, accessStatus.allowed, user?.email, activeTab]);
 
   const handleGoogleSignIn = async () => {
     setAuthError('');
@@ -551,18 +572,19 @@ export function AdminCmsPage({
 
   const handleAddAdmin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user?.email) return;
+    if (!user?.email || !isOperator) return;
     setAdminError('');
     try {
       await addAdminAllowlistMember(
         newAdminEmail,
         newAdminName,
-        newAdminRole,
+        newAdminRoleTitle,
         user.email
       );
       setNewAdminEmail('');
       setNewAdminName('');
-      setToastMsg('Đã thêm email Ban điều hành vào danh sách duyệt.');
+      setNewAdminRoleTitle('');
+      setToastMsg('Đã thêm email vào danh sách cấp quyền.');
       await loadAdmins(user.email);
     } catch (err) {
       setAdminError(err instanceof Error ? err.message : 'Không thể thêm tài khoản.');
@@ -570,7 +592,7 @@ export function AdminCmsPage({
   };
 
   const handleRemoveAdmin = async (entry: AdminAllowlistEntry) => {
-    if (!user?.email) return;
+    if (!user?.email || !isOperator) return;
     try {
       await removeAdminAllowlistMember(entry.id);
       setToastMsg(`Đã gỡ quyền của ${entry.email}.`);
@@ -581,10 +603,20 @@ export function AdminCmsPage({
   };
 
   // Member Manager filtering & CRUD
+  const memberDeptOptions = useMemo(() => {
+    const set = new Set<string>();
+    displayMembers.forEach((m) => {
+      const label = formatDepartmentLabel(m.department).trim();
+      if (label) set.add(label);
+    });
+    return Array.from(set);
+  }, [displayMembers]);
+
   const filteredMembers = useMemo(() => {
     const q = memberSearchQuery.trim().toLowerCase();
     return displayMembers.filter((m) => {
-      if (memberDeptFilter !== 'all' && m.department !== memberDeptFilter) {
+      const deptLabel = formatDepartmentLabel(m.department);
+      if (memberDeptFilter !== 'all' && deptLabel !== memberDeptFilter) {
         return false;
       }
       if (!q) return true;
@@ -592,7 +624,8 @@ export function AdminCmsPage({
         m.name.toLowerCase().includes(q) ||
         m.furigana.toLowerCase().includes(q) ||
         m.role.vi.toLowerCase().includes(q) ||
-        m.affiliation.vi.toLowerCase().includes(q)
+        m.affiliation.vi.toLowerCase().includes(q) ||
+        deptLabel.toLowerCase().includes(q)
       );
     });
   }, [displayMembers, memberSearchQuery, memberDeptFilter]);
@@ -676,7 +709,7 @@ export function AdminCmsPage({
       return;
     }
     if (!memberFormState.name.trim() || !memberFormState.furigana.trim()) {
-      setMemberFormError('Vui lòng nhập đầy đủ Họ tên và Furigana.');
+      setMemberFormError('Vui lòng nhập đầy đủ Họ và tên và Phiên âm Katakana.');
       return;
     }
 
@@ -684,9 +717,9 @@ export function AdminCmsPage({
     for (const l of langs) {
       if (!isMemberLangComplete(l)) {
         setMemberFormLang(l);
-        const label = l === 'vi' ? 'Tiếng Việt' : 'Tiếng Nhật (日本語)';
+        const label = l === 'vi' ? 'Tiếng Việt' : '日本語';
         setMemberFormError(
-          `Vui lòng nhập đầy đủ Vai trò, Đơn vị/Trường, Năm học/Tình trạng và Giới thiệu ở tab ${label}.`
+          `Vui lòng nhập đầy đủ Vai trò, Đơn vị / Trường học, Năm học / Tình trạng và Giới thiệu ngắn ở tab ${label}.`
         );
         return;
       }
@@ -699,7 +732,7 @@ export function AdminCmsPage({
         order: Number(memberFormState.order) || 1,
         name: memberFormState.name.trim(),
         furigana: memberFormState.furigana.trim(),
-        department: memberFormState.department,
+        department: memberFormState.department.trim() || 'Thành viên',
         gender: memberFormState.gender,
         avatar: memberFormState.avatar.trim(),
         avatarPosition: memberFormState.avatarPosition,
@@ -889,7 +922,7 @@ export function AdminCmsPage({
                   {user.displayName || user.email}
                 </div>
                 <div className="text-stone-500">
-                  {user.email} · {accessStatus.role === 'owner' ? 'Trưởng nhóm' : 'Ban Content'}
+                  {user.email} · {isOperator ? 'Người điều hành' : (accessStatus.roleTitle || 'Thành viên được cấp quyền')}
                 </div>
               </div>
             </div>
@@ -930,18 +963,20 @@ export function AdminCmsPage({
             <UserCheck className="w-4 h-4" />
             <span>Thành viên ({displayMembers.length})</span>
           </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('admins')}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 text-[15px] font-semibold rounded-[3px] border transition-colors cursor-pointer ${
-              activeTab === 'admins'
-                ? 'bg-[#56381e] text-white border-[#56381e]'
-                : 'bg-white text-stone-700 border-stone-300 hover:border-[#e07000]'
-            }`}
-          >
-            <Users className="w-4 h-4" />
-            <span>Ban điều hành</span>
-          </button>
+          {isOperator && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('admins')}
+              className={`inline-flex items-center gap-1.5 px-4 py-2 text-[15px] font-semibold rounded-[3px] border transition-colors cursor-pointer ${
+                activeTab === 'admins'
+                  ? 'bg-[#56381e] text-white border-[#56381e]'
+                  : 'bg-white text-stone-700 border-stone-300 hover:border-[#e07000]'
+              }`}
+            >
+              <Users className="w-4 h-4" />
+              <span>Ban điều hành</span>
+            </button>
+          )}
         </div>
       </section>
 
@@ -1171,14 +1206,15 @@ export function AdminCmsPage({
 
               <select
                 value={memberDeptFilter}
-                onChange={(e) => setMemberDeptFilter(e.target.value as TeamDepartment)}
+                onChange={(e) => setMemberDeptFilter(e.target.value)}
                 className="px-3 py-2 text-[15px] border border-stone-300 rounded-[3px] bg-white focus:outline-none focus:border-[#e07000]"
               >
                 <option value="all">Tất cả ban</option>
-                <option value="leadership_hr">Điều hành & Nhân sự</option>
-                <option value="content">Ban Nội dung (Content)</option>
-                <option value="event_finance">Sự kiện & Tài chính</option>
-                <option value="tech_logistics">Kỹ thuật & Hậu cần</option>
+                {memberDeptOptions.map((dept) => (
+                  <option key={dept} value={dept}>
+                    {dept}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -1283,8 +1319,8 @@ export function AdminCmsPage({
         </div>
       )}
 
-      {/* TAB 3: EXECUTIVE BOARD ADMIN ALLOWLIST */}
-      {activeTab === 'admins' && (
+      {/* TAB 3: EXECUTIVE BOARD ADMIN ALLOWLIST (OPERATOR ONLY) */}
+      {activeTab === 'admins' && isOperator && (
         <div className="max-w-[1000px] mx-auto px-4 sm:px-6 mt-6 space-y-6">
           <div className="bg-white border border-stone-200 rounded-[4px] p-5 sm:p-6">
             <h2 className="font-serif text-xl sm:text-2xl font-semibold text-stone-900">
@@ -1330,16 +1366,16 @@ export function AdminCmsPage({
 
               <div className="sm:col-span-3">
                 <label className="block text-[15px] font-semibold text-stone-700 mb-1">
-                  Vai trò
+                  Vai trò *
                 </label>
-                <select
-                  value={newAdminRole}
-                  onChange={(e) => setNewAdminRole(e.target.value as 'editor' | 'owner')}
-                  className="w-full px-3 py-2 text-[15px] border border-stone-300 rounded-[3px] bg-white focus:outline-none focus:border-[#e07000]"
-                >
-                  <option value="editor">Ban Content</option>
-                  <option value="owner">Ban Điều Hành</option>
-                </select>
+                <input
+                  type="text"
+                  required
+                  value={newAdminRoleTitle}
+                  onChange={(e) => setNewAdminRoleTitle(e.target.value)}
+                  placeholder="VD: Ban Content"
+                  className="w-full px-3 py-2 text-[15px] border border-stone-300 rounded-[3px] focus:outline-none focus:border-[#e07000]"
+                />
               </div>
 
               <div className="sm:col-span-12 flex justify-end pt-1">
@@ -1369,7 +1405,7 @@ export function AdminCmsPage({
                     <div className="font-semibold text-stone-900 text-[15px]">
                       {email}
                     </div>
-                    <div className="text-sm text-stone-500">Quản trị viên chính</div>
+                    <div className="text-sm text-stone-500">Người điều hành</div>
                   </div>
                   <span className="text-sm font-medium text-[#785c34]">Cố định</span>
                 </div>
@@ -1388,7 +1424,7 @@ export function AdminCmsPage({
                         {entry.displayName} · {entry.email}
                       </div>
                       <div className="text-sm text-stone-500">
-                        {entry.role === 'owner' ? 'Ban Điều Hành' : 'Ban Content'} · Duyệt bởi {entry.addedByEmail}
+                        {entry.roleTitle || (entry.role === 'owner' ? 'Ban Điều Hành' : 'Ban Content')} · Duyệt bởi {entry.addedByEmail}
                       </div>
                     </div>
                     <button
@@ -1581,8 +1617,7 @@ export function AdminCmsPage({
                   {(['vi', 'ja'] as FormLang[]).map((lang) => {
                     const active = formLang === lang;
                     const ready = isLangComplete(lang);
-                    const label =
-                      lang === 'vi' ? 'Tiếng Việt (VI)' : '日本語 (JA)';
+                    const label = lang === 'vi' ? 'Tiếng Việt' : '日本語';
                     return (
                       <button
                         key={lang}
@@ -1613,7 +1648,7 @@ export function AdminCmsPage({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
                       <label className="block text-[15px] font-semibold text-stone-700 mb-1">
-                        Tiêu đề ({formLang.toUpperCase()}) *
+                        Tiêu đề *
                       </label>
                       <input
                         type="text"
@@ -1631,7 +1666,7 @@ export function AdminCmsPage({
 
                     <div>
                       <label className="block text-[15px] font-semibold text-stone-700 mb-1">
-                        Địa điểm ({formLang.toUpperCase()}) *
+                        Địa điểm *
                       </label>
                       <input
                         type="text"
@@ -1649,7 +1684,7 @@ export function AdminCmsPage({
 
                   <div>
                     <label className="block text-[15px] font-semibold text-stone-700 mb-1">
-                      Phụ đề ({formLang.toUpperCase()}) *
+                      Phụ đề *
                     </label>
                     <input
                       type="text"
@@ -1666,7 +1701,7 @@ export function AdminCmsPage({
 
                   <div>
                     <label className="block text-[15px] font-semibold text-stone-700 mb-1">
-                      Tóm tắt ({formLang.toUpperCase()}) *
+                      Tóm tắt *
                     </label>
                     <textarea
                       rows={2}
@@ -1683,7 +1718,7 @@ export function AdminCmsPage({
 
                   <div>
                     <label className="block text-[15px] font-semibold text-stone-700 mb-1">
-                      Nội dung ({formLang.toUpperCase()}) *
+                      Nội dung *
                     </label>
                     <textarea
                       rows={5}
@@ -1786,7 +1821,7 @@ export function AdminCmsPage({
                                 ),
                               }));
                             }}
-                            placeholder={`Chú thích (${formLang.toUpperCase()})`}
+                            placeholder="Chú thích"
                             className="w-full px-2.5 py-1.5 text-sm border border-stone-300 rounded-[2px]"
                           />
                           <div className="mt-1.5 flex justify-end">
@@ -1888,7 +1923,7 @@ export function AdminCmsPage({
 
                 <div>
                   <label className="block text-[15px] font-semibold text-stone-700 mb-1">
-                    Phiên âm Furigana / Katakana *
+                    Phiên âm Katakana *
                   </label>
                   <input
                     type="text"
@@ -1906,61 +1941,37 @@ export function AdminCmsPage({
                   <label className="block text-[15px] font-semibold text-stone-700 mb-1">
                     Ban chuyên môn
                   </label>
-                  <select
+                  <input
+                    type="text"
                     value={memberFormState.department}
                     onChange={(e) =>
                       setMemberFormState((prev) => ({
                         ...prev,
-                        department: e.target.value as Exclude<TeamDepartment, 'all'>,
+                        department: e.target.value,
+                      }))
+                    }
+                    placeholder="VD: Ban Nội dung (Content)"
+                    className="w-full px-3 py-2 text-[15px] border border-stone-300 rounded-[3px]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[15px] font-semibold text-stone-700 mb-1">
+                    Giới tính
+                  </label>
+                  <select
+                    value={memberFormState.gender}
+                    onChange={(e) =>
+                      setMemberFormState((prev) => ({
+                        ...prev,
+                        gender: e.target.value === 'male' ? 'male' : 'female',
                       }))
                     }
                     className="w-full px-3 py-2 text-[15px] border border-stone-300 rounded-[3px] bg-white"
                   >
-                    <option value="leadership_hr">Điều hành & Nhân sự</option>
-                    <option value="content">Ban Nội dung (Content)</option>
-                    <option value="event_finance">Sự kiện & Tài chính</option>
-                    <option value="tech_logistics">Kỹ thuật & Hậu cần</option>
+                    <option value="female">Nữ</option>
+                    <option value="male">Nam</option>
                   </select>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[15px] font-semibold text-stone-700 mb-1">
-                      Giới tính
-                    </label>
-                    <select
-                      value={memberFormState.gender}
-                      onChange={(e) =>
-                        setMemberFormState((prev) => ({
-                          ...prev,
-                          gender: e.target.value === 'male' ? 'male' : 'female',
-                        }))
-                      }
-                      className="w-full px-3 py-2 text-[15px] border border-stone-300 rounded-[3px] bg-white"
-                    >
-                      <option value="female">Nữ</option>
-                      <option value="male">Nam</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-[15px] font-semibold text-stone-700 mb-1">
-                      Thứ tự
-                    </label>
-                    <input
-                      type="number"
-                      min={1}
-                      max={1000}
-                      value={memberFormState.order}
-                      onChange={(e) =>
-                        setMemberFormState((prev) => ({
-                          ...prev,
-                          order: Number(e.target.value) || 1,
-                        }))
-                      }
-                      className="w-full px-3 py-2 text-[15px] border border-stone-300 rounded-[3px]"
-                    />
-                  </div>
                 </div>
               </div>
 
@@ -2076,8 +2087,7 @@ export function AdminCmsPage({
                   {(['vi', 'ja'] as FormLang[]).map((lang) => {
                     const active = memberFormLang === lang;
                     const ready = isMemberLangComplete(lang);
-                    const label =
-                      lang === 'vi' ? 'Tiếng Việt (VI)' : '日本語 (JA)';
+                    const label = lang === 'vi' ? 'Tiếng Việt' : '日本語';
                     return (
                       <button
                         key={lang}
@@ -2108,7 +2118,7 @@ export function AdminCmsPage({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
                       <label className="block text-[15px] font-semibold text-stone-700 mb-1">
-                        Vai trò ({memberFormLang.toUpperCase()}) *
+                        Vai trò *
                       </label>
                       <input
                         type="text"
@@ -2126,7 +2136,7 @@ export function AdminCmsPage({
 
                     <div>
                       <label className="block text-[15px] font-semibold text-stone-700 mb-1">
-                        Đơn vị / Trường học ({memberFormLang.toUpperCase()}) *
+                        Đơn vị / Trường học *
                       </label>
                       <input
                         type="text"
@@ -2148,7 +2158,7 @@ export function AdminCmsPage({
 
                   <div>
                     <label className="block text-[15px] font-semibold text-stone-700 mb-1">
-                      Năm học / Tình trạng ({memberFormLang.toUpperCase()}) *
+                      Năm học / Tình trạng *
                     </label>
                     <input
                       type="text"
@@ -2169,7 +2179,7 @@ export function AdminCmsPage({
 
                   <div>
                     <label className="block text-[15px] font-semibold text-stone-700 mb-1">
-                      Giới thiệu ngắn ({memberFormLang.toUpperCase()}) *
+                      Giới thiệu ngắn *
                     </label>
                     <textarea
                       rows={3}

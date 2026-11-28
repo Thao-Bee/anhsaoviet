@@ -258,14 +258,24 @@ export async function deleteCulturalPost(postId: string): Promise<void> {
 export async function checkExecutiveAdminAccess(
   email: string | null | undefined,
   emailVerified: boolean | undefined
-): Promise<{ allowed: boolean; role: 'owner' | 'editor' | null; isBootstrapped: boolean }> {
+): Promise<{
+  allowed: boolean;
+  role: 'owner' | 'editor' | null;
+  roleTitle?: string;
+  isBootstrapped: boolean;
+}> {
   if (!email || !emailVerified) {
     return { allowed: false, role: null, isBootstrapped: false };
   }
 
   const normalized = email.trim().toLowerCase();
   if (BOOTSTRAPPED_ADMIN_EMAILS.includes(normalized)) {
-    return { allowed: true, role: 'owner', isBootstrapped: true };
+    return {
+      allowed: true,
+      role: 'owner',
+      roleTitle: 'Người điều hành',
+      isBootstrapped: true,
+    };
   }
 
   const adminKey = emailToAdminKey(normalized);
@@ -278,7 +288,8 @@ export async function checkExecutiveAdminAccess(
     const data = snap.data();
     return {
       allowed: true,
-      role: data.role === 'owner' ? 'owner' : 'editor',
+      role: 'editor',
+      roleTitle: data.roleTitle ? String(data.roleTitle) : undefined,
       isBootstrapped: false,
     };
   } catch (error) {
@@ -306,6 +317,7 @@ export async function fetchAdminAllowlist(
         email: String(data.email || ''),
         displayName: String(data.displayName || ''),
         role: data.role === 'owner' ? 'owner' : 'editor',
+        roleTitle: data.roleTitle ? String(data.roleTitle) : undefined,
         addedByEmail: String(data.addedByEmail || ''),
       };
     });
@@ -317,7 +329,7 @@ export async function fetchAdminAllowlist(
 export async function addAdminAllowlistMember(
   email: string,
   displayName: string,
-  role: 'owner' | 'editor',
+  roleTitle: string,
   addedByEmail: string
 ): Promise<void> {
   const normalized = email.trim().toLowerCase();
@@ -331,7 +343,8 @@ export async function addAdminAllowlistMember(
     await setDoc(doc(db, ADMINS_COLLECTION, adminKey), {
       email: normalized,
       displayName: clampStr(displayName, 100, normalized.split('@')[0]),
-      role,
+      role: 'editor',
+      roleTitle: clampStr(roleTitle, 100, 'Thành viên'),
       addedByEmail: addedByEmail.trim().toLowerCase(),
       addedAt: serverTimestamp(),
     });

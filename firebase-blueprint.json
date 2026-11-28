@@ -204,8 +204,14 @@
         },
         "role": {
           "type": "string",
-          "enum": ["owner", "editor"],
-          "description": "CMS permission tier"
+          "enum": ["editor"],
+          "description": "CMS permission tier (granted members are always editor)"
+        },
+        "roleTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Custom role title entered by the operator"
         },
         "addedByEmail": {
           "type": "string",
@@ -257,8 +263,9 @@
         },
         "department": {
           "type": "string",
-          "enum": ["leadership_hr", "content", "event_finance", "tech_logistics"],
-          "description": "Team division"
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Team division entered by admin"
         },
         "affiliation": {
           "type": "object",

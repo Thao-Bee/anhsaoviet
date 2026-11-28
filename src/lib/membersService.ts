@@ -10,7 +10,7 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore';
-import type { LocalizedText, TeamDepartment, TeamMember } from '../types/cultural';
+import type { LocalizedText, TeamMember } from '../types/cultural';
 import { OperationType, db, handleFirestoreError } from './firebase';
 
 const MEMBERS_COLLECTION = 'members';
@@ -41,12 +41,6 @@ function sanitizeLocalized(loc: LocalizedText, maxLen: number): LocalizedText {
 }
 
 function buildMemberPayload(input: TeamMember) {
-  const validDepartments: Exclude<TeamDepartment, 'all'>[] = [
-    'leadership_hr',
-    'content',
-    'event_finance',
-    'tech_logistics',
-  ];
   const validPos = ['object-top', 'object-center', 'object-bottom'];
 
   return {
@@ -54,9 +48,7 @@ function buildMemberPayload(input: TeamMember) {
     name: clampStr(input.name, 120),
     furigana: clampStr(input.furigana, 160, input.name),
     role: sanitizeLocalized(input.role, 120),
-    department: validDepartments.includes(input.department)
-      ? input.department
-      : 'content',
+    department: clampStr(input.department, 80, 'Thành viên'),
     affiliation: sanitizeLocalized(input.affiliation, 120),
     yearOrStatus: sanitizeLocalized(input.yearOrStatus, 80),
     gender: input.gender === 'male' ? 'male' : 'female',

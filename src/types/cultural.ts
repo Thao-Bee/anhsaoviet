@@ -58,6 +58,7 @@ export interface AdminAllowlistEntry {
   email: string;
   displayName: string;
   role: 'owner' | 'editor';
+  roleTitle?: string;
   addedByEmail: string;
 }
 
@@ -74,7 +75,7 @@ export interface TeamMember {
   name: string;
   furigana: string;
   role: LocalizedText;
-  department: Exclude<TeamDepartment, 'all'>;
+  department: string;
   affiliation: LocalizedText;
   yearOrStatus: LocalizedText;
   gender: 'male' | 'female';
