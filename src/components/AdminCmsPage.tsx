@@ -3,30 +3,34 @@ import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebas
 import {
   ArrowLeft,
   CheckCircle2,
-  CloudUpload,
   Edit3,
   Eye,
+  GraduationCap,
   ImagePlus,
   Link as LinkIcon,
   LogOut,
   Plus,
+  RefreshCw,
   Search,
   ShieldCheck,
+  Sparkles,
   Star,
   Trash2,
   Upload,
+  UserCheck,
   UserPlus,
   Users,
   X,
 } from 'lucide-react';
 import type {
-  ActivityCategory,
   AdminAllowlistEntry,
   CulturalActivity,
   GalleryPhoto,
   Language,
+  TeamDepartment,
+  TeamMember,
 } from '../types/cultural';
-import { CULTURAL_ACTIVITIES, UI_COPY } from '../data/culturalData';
+import { TEAM_MEMBERS } from '../data/culturalData';
 import {
   BOOTSTRAPPED_ADMIN_EMAILS,
   auth,
@@ -41,27 +45,87 @@ import {
   formatDisplayDateFromISO,
   removeAdminAllowlistMember,
   saveCulturalPost,
-  seedInitialPostsToCloud,
   slugifyAscii,
   togglePostFeatured,
 } from '../lib/postsService';
+import {
+  deleteTeamMember,
+  saveTeamMember,
+  seedMembersBatchToCloud,
+} from '../lib/membersService';
 import { SafeImage } from './SafeImage';
 
 interface AdminCmsPageProps {
   language: Language;
   cloudPosts: CulturalActivity[];
-  hasCloudData: boolean;
+  cloudMembers: TeamMember[];
   onNavigateHome: () => void;
   onPreviewActivity: (activity: CulturalActivity) => void;
 }
 
-type EditorTab = 'posts' | 'admins';
-type FormLang = 'vi' | 'ja' | 'en';
+type EditorTab = 'posts' | 'members' | 'admins';
+type FormLang = 'vi' | 'ja';
+
+interface MemberFormState {
+  id: string;
+  order: number;
+  name: string;
+  furigana: string;
+  department: Exclude<TeamDepartment, 'all'>;
+  gender: 'male' | 'female';
+  avatar: string;
+  avatarPosition: 'object-top' | 'object-center' | 'object-bottom';
+  highlight: boolean;
+  role: Record<FormLang, string>;
+  affiliation: Record<FormLang, string>;
+  yearOrStatus: Record<FormLang, string>;
+  bio: Record<FormLang, string>;
+}
+
+function createEmptyMemberForm(nextOrder = 1): MemberFormState {
+  return {
+    id: '',
+    order: nextOrder,
+    name: '',
+    furigana: '',
+    department: 'content',
+    gender: 'female',
+    avatar: '',
+    avatarPosition: 'object-top',
+    highlight: false,
+    role: { vi: '', ja: '' },
+    affiliation: { vi: '', ja: '' },
+    yearOrStatus: { vi: '', ja: '' },
+    bio: { vi: '', ja: '' },
+  };
+}
+
+function memberToForm(member: TeamMember): MemberFormState {
+  const pos =
+    member.avatarPosition === 'object-center' ||
+    member.avatarPosition === 'object-bottom'
+      ? member.avatarPosition
+      : 'object-top';
+  return {
+    id: member.id,
+    order: member.order,
+    name: member.name,
+    furigana: member.furigana,
+    department: member.department,
+    gender: member.gender,
+    avatar: member.avatar,
+    avatarPosition: pos,
+    highlight: Boolean(member.highlight),
+    role: { vi: member.role.vi, ja: member.role.ja },
+    affiliation: { vi: member.affiliation.vi, ja: member.affiliation.ja },
+    yearOrStatus: { vi: member.yearOrStatus.vi, ja: member.yearOrStatus.ja },
+    bio: { vi: member.bio.vi, ja: member.bio.ja },
+  };
+}
 
 interface PostFormState {
   id: string;
   slug: string;
-  category: Exclude<ActivityCategory, 'all'>;
   status: 'completed' | 'upcoming';
   dateISO: string;
   displayDate: string;
@@ -69,7 +133,6 @@ interface PostFormState {
   participants: string;
   volunteers: string;
   coverImage: string;
-  categoryLabel: Record<FormLang, string>;
   location: Record<FormLang, string>;
   title: Record<FormLang, string>;
   subtitle: Record<FormLang, string>;
@@ -79,60 +142,24 @@ interface PostFormState {
   gallery: GalleryPhoto[];
 }
 
-const DEFAULT_CATEGORY_LABELS: Record<
-  Exclude<ActivityCategory, 'all'>,
-  Record<FormLang, string>
-> = {
-  performance: {
-    vi: 'Biểu diễn nghệ thuật',
-    ja: '伝統舞踊・音楽',
-    en: 'Performing Arts',
-  },
-  exhibition: {
-    vi: 'Triển lãm theo chủ đề',
-    ja: 'テーマ別展示',
-    en: 'Themed Exhibition',
-  },
-  workshop: {
-    vi: 'Workshop trải nghiệm',
-    ja: '体験ワークショップ',
-    en: 'Hands-on Workshop',
-  },
-  community: {
-    vi: 'Giao lưu cộng đồng',
-    ja: '地域交流',
-    en: 'Community Exchange',
-  },
-};
-
 function createEmptyPostForm(): PostFormState {
   const todayISO = new Date().toISOString().slice(0, 10);
   return {
     id: '',
     slug: '',
-    category: 'workshop',
     status: 'upcoming',
     dateISO: todayISO,
     displayDate: formatDisplayDateFromISO(todayISO),
     featured: false,
-    participants: '40 chỗ',
-    volunteers: '13',
-    coverImage: CULTURAL_ACTIVITIES[0]?.coverImage || '',
-    categoryLabel: { ...DEFAULT_CATEGORY_LABELS.workshop },
-    location: {
-      vi: 'Hội Người Việt Kobe, Hyogo',
-      ja: '神戸ベトナム人協会（兵庫県）',
-      en: 'Vietnamese Association in Kobe, Hyogo',
-    },
-    title: { vi: '', ja: '', en: '' },
-    subtitle: { vi: '', ja: '', en: '' },
-    summary: { vi: '', ja: '', en: '' },
-    format: {
-      vi: 'Workshop song ngữ Việt – Nhật',
-      ja: '日越バイリンガル体験教室',
-      en: 'Bilingual VN–JP Workshop',
-    },
-    bodyText: { vi: '', ja: '', en: '' },
+    participants: '',
+    volunteers: '',
+    coverImage: '',
+    location: { vi: '', ja: '' },
+    title: { vi: '', ja: '' },
+    subtitle: { vi: '', ja: '' },
+    summary: { vi: '', ja: '' },
+    format: { vi: '', ja: '' },
+    bodyText: { vi: '', ja: '' },
     gallery: [],
   };
 }
@@ -141,7 +168,6 @@ function activityToForm(activity: CulturalActivity): PostFormState {
   return {
     id: activity.id,
     slug: activity.slug,
-    category: activity.category,
     status: activity.status,
     dateISO: activity.dateISO,
     displayDate: activity.displayDate,
@@ -149,28 +175,25 @@ function activityToForm(activity: CulturalActivity): PostFormState {
     participants: activity.metrics.participants,
     volunteers: activity.metrics.volunteers,
     coverImage: activity.coverImage,
-    categoryLabel: { ...activity.categoryLabel },
-    location: { ...activity.location },
-    title: { ...activity.title },
-    subtitle: { ...activity.subtitle },
-    summary: { ...activity.summary },
-    format: { ...activity.metrics.format },
+    location: { vi: activity.location.vi, ja: activity.location.ja },
+    title: { vi: activity.title.vi, ja: activity.title.ja },
+    subtitle: { vi: activity.subtitle.vi, ja: activity.subtitle.ja },
+    summary: { vi: activity.summary.vi, ja: activity.summary.ja },
+    format: { vi: activity.metrics.format.vi, ja: activity.metrics.format.ja },
     bodyText: {
       vi: activity.bodyParagraphs.vi.join('\n\n'),
       ja: activity.bodyParagraphs.ja.join('\n\n'),
-      en: activity.bodyParagraphs.en.join('\n\n'),
     },
     gallery: activity.gallery.map((g) => ({
       src: g.src,
-      caption: { ...g.caption },
+      caption: { vi: g.caption.vi, ja: g.caption.ja },
     })),
   };
 }
 
 export function AdminCmsPage({
-  language,
   cloudPosts,
-  hasCloudData,
+  cloudMembers,
   onNavigateHome,
   onPreviewActivity,
 }: AdminCmsPageProps) {
@@ -191,15 +214,12 @@ export function AdminCmsPage({
 
   const [activeTab, setActiveTab] = useState<EditorTab>('posts');
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'upcoming' | 'completed' | 'featured'>('all');
-  const [categoryFilter, setCategoryFilter] = useState<ActivityCategory>('all');
 
   const [editorOpen, setEditorOpen] = useState(false);
   const [isNewPost, setIsNewPost] = useState(true);
   const [formState, setFormState] = useState<PostFormState>(createEmptyPostForm);
   const [formLang, setFormLang] = useState<FormLang>('vi');
   const [savingPost, setSavingPost] = useState(false);
-  const [seeding, setSeeding] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
   const [uploadingGallery, setUploadingGallery] = useState(false);
   const [coverUrlInput, setCoverUrlInput] = useState('');
@@ -207,6 +227,22 @@ export function AdminCmsPage({
   const [toastMsg, setToastMsg] = useState('');
   const [formError, setFormError] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  // Team Members CMS state
+  const [memberSearchQuery, setMemberSearchQuery] = useState('');
+  const [memberDeptFilter, setMemberDeptFilter] = useState<TeamDepartment>('all');
+  const [memberEditorOpen, setMemberEditorOpen] = useState(false);
+  const [isNewMember, setIsNewMember] = useState(true);
+  const [memberFormState, setMemberFormState] = useState<MemberFormState>(() =>
+    createEmptyMemberForm(1)
+  );
+  const [memberFormLang, setMemberFormLang] = useState<FormLang>('vi');
+  const [savingMember, setSavingMember] = useState(false);
+  const [uploadingMemberAvatar, setUploadingMemberAvatar] = useState(false);
+  const [memberAvatarUrlInput, setMemberAvatarUrlInput] = useState('');
+  const [memberFormError, setMemberFormError] = useState('');
+  const [confirmDeleteMemberId, setConfirmDeleteMemberId] = useState<string | null>(null);
+  const [syncingMembers, setSyncingMembers] = useState(false);
 
   // Admin allowlist state
   const [admins, setAdmins] = useState<AdminAllowlistEntry[]>([]);
@@ -218,9 +254,11 @@ export function AdminCmsPage({
 
   const coverFileRef = useRef<HTMLInputElement>(null);
   const galleryFileRef = useRef<HTMLInputElement>(null);
+  const memberAvatarFileRef = useRef<HTMLInputElement>(null);
 
-  const copy = UI_COPY[language];
-  const displayPosts = hasCloudData ? cloudPosts : CULTURAL_ACTIVITIES;
+  const displayPosts = cloudPosts;
+  const hasCloudMembers = cloudMembers.length > 0;
+  const displayMembers = hasCloudMembers ? cloudMembers : TEAM_MEMBERS;
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
@@ -310,25 +348,14 @@ export function AdminCmsPage({
   const filteredPosts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return displayPosts.filter((post) => {
-      if (statusFilter === 'featured' && !post.featured) return false;
-      if (
-        (statusFilter === 'upcoming' || statusFilter === 'completed') &&
-        post.status !== statusFilter
-      ) {
-        return false;
-      }
-      if (categoryFilter !== 'all' && post.category !== categoryFilter) {
-        return false;
-      }
       if (!q) return true;
       return (
         post.title.vi.toLowerCase().includes(q) ||
         post.title.ja.toLowerCase().includes(q) ||
-        post.title.en.toLowerCase().includes(q) ||
         post.location.vi.toLowerCase().includes(q)
       );
     });
-  }, [displayPosts, searchQuery, statusFilter, categoryFilter]);
+  }, [displayPosts, searchQuery]);
 
   const openCreateEditor = () => {
     setIsNewPost(true);
@@ -342,8 +369,7 @@ export function AdminCmsPage({
   };
 
   const openEditEditor = (post: CulturalActivity) => {
-    const isSeedOnly = !hasCloudData || post.source !== 'cloud';
-    setIsNewPost(isSeedOnly && !cloudPosts.some((p) => p.id === post.id));
+    setIsNewPost(false);
     const converted = activityToForm(post);
     setFormState(converted);
     setCoverUrlInput(converted.coverImage.startsWith('data:') ? '' : converted.coverImage);
@@ -353,22 +379,14 @@ export function AdminCmsPage({
     setEditorOpen(true);
   };
 
-  const handleCategoryChange = (cat: Exclude<ActivityCategory, 'all'>) => {
-    setFormState((prev) => ({
-      ...prev,
-      category: cat,
-      categoryLabel: { ...DEFAULT_CATEGORY_LABELS[cat] },
-    }));
-  };
-
   const handleCoverUpload = async (file: File) => {
     setUploadingCover(true);
     setFormError('');
     try {
-      const { dataUrl, approxKb } = await optimizeImageFile(file);
+      const { dataUrl } = await optimizeImageFile(file);
       setFormState((prev) => ({ ...prev, coverImage: dataUrl }));
       setCoverUrlInput('');
-      setToastMsg(`Đã tải & tối ưu ảnh bìa (${approxKb} KB).`);
+      setToastMsg('Đã chọn ảnh bìa.');
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Lỗi tải ảnh bìa.');
     } finally {
@@ -378,31 +396,26 @@ export function AdminCmsPage({
 
   const handleAddGalleryFile = async (file: File) => {
     if (formState.gallery.length >= 6) {
-      setFormError('Mỗi bài viết hỗ trợ tối đa 6 ảnh tư liệu.');
+      setFormError('Tối đa 6 ảnh cho mỗi bài viết.');
       return;
     }
     setUploadingGallery(true);
     setFormError('');
     try {
-      const { dataUrl, approxKb } = await optimizeImageFile(file);
-      const nextIndex = formState.gallery.length + 1;
+      const { dataUrl } = await optimizeImageFile(file);
       setFormState((prev) => ({
         ...prev,
         gallery: [
           ...prev.gallery,
           {
             src: dataUrl,
-            caption: {
-              vi: `Hình ${nextIndex} — Khoảnh khắc hoạt động Đội Ánh Sao Việt.`,
-              ja: `図${nextIndex} — アッシュ・サオ・ベト文化チームの活動の様子。`,
-              en: `Fig. ${nextIndex} — Anh Sao Viet Cultural Team activity moment.`,
-            },
+            caption: { vi: '', ja: '' },
           },
         ],
       }));
-      setToastMsg(`Đã thêm ảnh tư liệu (${approxKb} KB).`);
+      setToastMsg('Đã thêm ảnh.');
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Lỗi tải ảnh tư liệu.');
+      setFormError(err instanceof Error ? err.message : 'Lỗi tải ảnh.');
     } finally {
       setUploadingGallery(false);
     }
@@ -412,21 +425,16 @@ export function AdminCmsPage({
     const url = galleryUrlInput.trim();
     if (!url) return;
     if (formState.gallery.length >= 6) {
-      setFormError('Mỗi bài viết hỗ trợ tối đa 6 ảnh tư liệu.');
+      setFormError('Tối đa 6 ảnh cho mỗi bài viết.');
       return;
     }
-    const nextIndex = formState.gallery.length + 1;
     setFormState((prev) => ({
       ...prev,
       gallery: [
         ...prev.gallery,
         {
           src: url,
-          caption: {
-            vi: `Hình ${nextIndex} — Khoảnh khắc hoạt động Đội Ánh Sao Việt.`,
-            ja: `図${nextIndex} — アッシュ・サオ・ベト文化チームの活動の様子。`,
-            en: `Fig. ${nextIndex} — Anh Sao Viet Cultural Team activity moment.`,
-          },
+          caption: { vi: '', ja: '' },
         },
       ],
     }));
@@ -452,12 +460,11 @@ export function AdminCmsPage({
       return;
     }
 
-    const langs: FormLang[] = ['vi', 'ja', 'en'];
+    const langs: FormLang[] = ['vi', 'ja'];
     for (const l of langs) {
       if (!isLangComplete(l)) {
         setFormLang(l);
-        const label =
-          l === 'vi' ? 'Tiếng Việt' : l === 'ja' ? 'Tiếng Nhật (日本語)' : 'English';
+        const label = l === 'vi' ? 'Tiếng Việt' : 'Tiếng Nhật (日本語)';
         setFormError(
           `Vui lòng nhập đầy đủ Tiêu đề, Phụ đề, Địa điểm, Tóm tắt và Nội dung ở tab ${label}.`
         );
@@ -473,11 +480,9 @@ export function AdminCmsPage({
           .map((p) => p.trim())
           .filter(Boolean);
 
-      const postPayload: Omit<CulturalActivity, 'source'> = {
+      const postPayload: CulturalActivity = {
         id: formState.id,
-        slug: formState.slug || slugifyAscii(formState.title.en || formState.title.vi),
-        category: formState.category,
-        categoryLabel: formState.categoryLabel,
+        slug: formState.slug || slugifyAscii(formState.title.vi),
         status: formState.status,
         dateISO: formState.dateISO,
         displayDate:
@@ -489,7 +494,6 @@ export function AdminCmsPage({
         bodyParagraphs: {
           vi: splitParagraphs(formState.bodyText.vi),
           ja: splitParagraphs(formState.bodyText.ja),
-          en: splitParagraphs(formState.bodyText.en),
         },
         coverImage: formState.coverImage.trim(),
         gallery:
@@ -501,13 +505,12 @@ export function AdminCmsPage({
                   caption: {
                     vi: formState.title.vi,
                     ja: formState.title.ja,
-                    en: formState.title.en,
                   },
                 },
               ],
         metrics: {
-          participants: formState.participants.trim() || '50+',
-          volunteers: formState.volunteers.trim() || '13',
+          participants: formState.participants.trim() || '—',
+          volunteers: formState.volunteers.trim() || '—',
           format: formState.format,
         },
         featured: formState.featured,
@@ -516,52 +519,23 @@ export function AdminCmsPage({
 
       await saveCulturalPost(postPayload, user.uid, isNewPost);
       setEditorOpen(false);
-      setToastMsg(
-        isNewPost
-          ? 'Đã đăng bài viết mới lên hệ thống!'
-          : 'Đã lưu cập nhật bài viết thành công!'
-      );
+      setToastMsg(isNewPost ? 'Đã đăng bài viết.' : 'Đã lưu thay đổi.');
     } catch (err) {
       setFormError(
-        err instanceof Error ? err.message : 'Không thể lưu bài viết. Vui lòng thử lại.'
+        err instanceof Error ? err.message : 'Không thể lưu bài viết.'
       );
     } finally {
       setSavingPost(false);
     }
   };
 
-  const handleSeedToCloud = async () => {
-    if (!user) return;
-    setSeeding(true);
-    try {
-      const count = await seedInitialPostsToCloud(CULTURAL_ACTIVITIES, user.uid);
-      setToastMsg(
-        count > 0
-          ? `Đã đồng bộ ${count} bài viết mẫu lên Cloud Firestore.`
-          : 'Toàn bộ bài viết mẫu đã có sẵn trên Cloud.'
-      );
-    } catch (err) {
-      setToastMsg(
-        err instanceof Error ? err.message : 'Lỗi khi đồng bộ bài viết mẫu.'
-      );
-    } finally {
-      setSeeding(false);
-    }
-  };
-
   const handleToggleFeatured = async (post: CulturalActivity) => {
     if (!user) return;
-    if (post.source !== 'cloud') {
-      setToastMsg('Hãy bấm "Đồng bộ bài viết mẫu lên Cloud" trước khi chỉnh sửa nhanh.');
-      return;
-    }
     try {
       await togglePostFeatured(post.id, !post.featured);
-      setToastMsg(
-        !post.featured ? 'Đã ghim bài lên Tin nổi bật.' : 'Đã bỏ ghim bài nổi bật.'
-      );
+      setToastMsg(!post.featured ? 'Đã ghim Tin nổi bật.' : 'Đã bỏ ghim.');
     } catch (err) {
-      setToastMsg(err instanceof Error ? err.message : 'Lỗi cập nhật trạng thái.');
+      setToastMsg(err instanceof Error ? err.message : 'Lỗi cập nhật.');
     }
   };
 
@@ -606,15 +580,191 @@ export function AdminCmsPage({
     }
   };
 
+  // Member Manager filtering & CRUD
+  const filteredMembers = useMemo(() => {
+    const q = memberSearchQuery.trim().toLowerCase();
+    return displayMembers.filter((m) => {
+      if (memberDeptFilter !== 'all' && m.department !== memberDeptFilter) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        m.name.toLowerCase().includes(q) ||
+        m.furigana.toLowerCase().includes(q) ||
+        m.role.vi.toLowerCase().includes(q) ||
+        m.affiliation.vi.toLowerCase().includes(q)
+      );
+    });
+  }, [displayMembers, memberSearchQuery, memberDeptFilter]);
+
+  const openCreateMemberEditor = () => {
+    const maxOrder = displayMembers.reduce((max, m) => Math.max(max, m.order), 0);
+    setIsNewMember(true);
+    const fresh = createEmptyMemberForm(maxOrder + 1);
+    setMemberFormState(fresh);
+    setMemberAvatarUrlInput('');
+    setMemberFormLang('vi');
+    setMemberFormError('');
+    setMemberEditorOpen(true);
+  };
+
+  const openEditMemberEditor = (member: TeamMember) => {
+    setIsNewMember(false);
+    const converted = memberToForm(member);
+    setMemberFormState(converted);
+    setMemberAvatarUrlInput(
+      converted.avatar.startsWith('data:') ? '' : converted.avatar
+    );
+    setMemberFormLang('vi');
+    setMemberFormError('');
+    setMemberEditorOpen(true);
+  };
+
+  const handleMemberAvatarUpload = async (file: File) => {
+    setUploadingMemberAvatar(true);
+    setMemberFormError('');
+    try {
+      const { dataUrl } = await optimizeImageFile(file);
+      setMemberFormState((prev) => ({ ...prev, avatar: dataUrl }));
+      setMemberAvatarUrlInput('');
+      setToastMsg('Đã chọn ảnh thành viên.');
+    } catch (err) {
+      setMemberFormError(
+        err instanceof Error ? err.message : 'Lỗi tải ảnh thành viên.'
+      );
+    } finally {
+      setUploadingMemberAvatar(false);
+    }
+  };
+
+  const isMemberLangComplete = (lang: FormLang) =>
+    Boolean(
+      memberFormState.role[lang].trim() &&
+        memberFormState.affiliation[lang].trim() &&
+        memberFormState.yearOrStatus[lang].trim() &&
+        memberFormState.bio[lang].trim()
+    );
+
+  const handleSyncBuiltInMembers = async () => {
+    if (!user) return;
+    setSyncingMembers(true);
+    try {
+      await seedMembersBatchToCloud(TEAM_MEMBERS, user.uid);
+      setToastMsg('Đã đồng bộ danh sách thành viên lên Cloud.');
+    } catch (err) {
+      setToastMsg(
+        err instanceof Error ? err.message : 'Không thể đồng bộ thành viên.'
+      );
+    } finally {
+      setSyncingMembers(false);
+    }
+  };
+
+  const handleSaveMember = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    setMemberFormError('');
+
+    if (!memberFormState.avatar.trim()) {
+      setMemberFormError('Vui lòng tải ảnh hoặc dán URL ảnh cho thành viên.');
+      return;
+    }
+    if (memberFormState.avatar.trim().length > 350000) {
+      setMemberFormError(
+        'Ảnh thành viên quá lớn. Vui lòng chọn ảnh nhẹ hơn hoặc dán URL ảnh.'
+      );
+      return;
+    }
+    if (!memberFormState.name.trim() || !memberFormState.furigana.trim()) {
+      setMemberFormError('Vui lòng nhập đầy đủ Họ tên và Furigana.');
+      return;
+    }
+
+    const langs: FormLang[] = ['vi', 'ja'];
+    for (const l of langs) {
+      if (!isMemberLangComplete(l)) {
+        setMemberFormLang(l);
+        const label = l === 'vi' ? 'Tiếng Việt' : 'Tiếng Nhật (日本語)';
+        setMemberFormError(
+          `Vui lòng nhập đầy đủ Vai trò, Đơn vị/Trường, Năm học/Tình trạng và Giới thiệu ở tab ${label}.`
+        );
+        return;
+      }
+    }
+
+    setSavingMember(true);
+    try {
+      const payload: TeamMember = {
+        id: memberFormState.id,
+        order: Number(memberFormState.order) || 1,
+        name: memberFormState.name.trim(),
+        furigana: memberFormState.furigana.trim(),
+        department: memberFormState.department,
+        gender: memberFormState.gender,
+        avatar: memberFormState.avatar.trim(),
+        avatarPosition: memberFormState.avatarPosition,
+        highlight: memberFormState.highlight,
+        role: memberFormState.role,
+        affiliation: memberFormState.affiliation,
+        yearOrStatus: memberFormState.yearOrStatus,
+        bio: memberFormState.bio,
+        published: true,
+      };
+
+      if (!hasCloudMembers) {
+        if (isNewMember) {
+          await seedMembersBatchToCloud(TEAM_MEMBERS, user.uid);
+          await saveTeamMember(payload, user.uid, true);
+        } else {
+          const merged = TEAM_MEMBERS.map((m) =>
+            m.id === payload.id ? payload : m
+          );
+          await seedMembersBatchToCloud(merged, user.uid);
+        }
+      } else {
+        await saveTeamMember(payload, user.uid, isNewMember);
+      }
+
+      setMemberEditorOpen(false);
+      setToastMsg(
+        isNewMember
+          ? 'Đã thêm thành viên mới.'
+          : 'Đã cập nhật thông tin thành viên.'
+      );
+    } catch (err) {
+      setMemberFormError(
+        err instanceof Error ? err.message : 'Không thể lưu thông tin thành viên.'
+      );
+    } finally {
+      setSavingMember(false);
+    }
+  };
+
+  const handleDeleteMember = async (memberId: string) => {
+    if (!user) return;
+    try {
+      if (!hasCloudMembers) {
+        const remaining = TEAM_MEMBERS.filter((m) => m.id !== memberId);
+        await seedMembersBatchToCloud(remaining, user.uid);
+      } else {
+        await deleteTeamMember(memberId);
+      }
+      setConfirmDeleteMemberId(null);
+      setToastMsg('Đã xoá thành viên khỏi danh sách.');
+    } catch (err) {
+      setToastMsg(
+        err instanceof Error ? err.message : 'Không thể xoá thành viên.'
+      );
+    }
+  };
+
   // Loading state
   if (authLoading) {
     return (
-      <div className="min-h-[60vh] bg-[#f8f5ef] flex items-center justify-center p-6">
+      <div className="min-h-[60vh] bg-grid-cream flex items-center justify-center p-6">
         <div className="text-center">
           <div className="w-8 h-8 border-2 border-[#56381e] border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="mt-3 text-[15px] text-stone-600">
-            Đang kiểm tra phiên đăng nhập Ban điều hành...
-          </p>
+          <p className="mt-3 text-[15px] text-stone-600">Đang kiểm tra...</p>
         </div>
       </div>
     );
@@ -623,7 +773,7 @@ export function AdminCmsPage({
   // Unauthenticated or Unauthorized View
   if (!user || !accessStatus.allowed) {
     return (
-      <section className="min-h-[70vh] bg-[#f8f5ef] py-12 sm:py-20 px-4">
+      <section className="min-h-[70vh] bg-grid-cream py-12 sm:py-20 px-4">
         <div className="max-w-lg mx-auto bg-white border border-stone-300 rounded-[4px] p-6 sm:p-9 shadow-sm">
           <button
             type="button"
@@ -631,7 +781,7 @@ export function AdminCmsPage({
             className="inline-flex items-center gap-1.5 text-[15px] font-medium text-stone-600 hover-pumpkin-item origin-left cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Quay lại Trang chủ</span>
+            <span>Trang chủ</span>
           </button>
 
           <div className="mt-6 flex items-center gap-3">
@@ -642,16 +792,16 @@ export function AdminCmsPage({
             />
             <div>
               <p className="text-[15px] uppercase tracking-[0.14em] text-[#8f7546] font-semibold">
-                Hệ thống Quản trị Nội dung (CMS)
+                Quản trị Nội dung
               </p>
               <h1 className="font-serif text-2xl font-semibold text-stone-900">
-                Cổng Ban Điều Hành Ánh Sao Việt
+                Ban Điều Hành Ánh Sao Việt
               </h1>
             </div>
           </div>
 
           <p className="mt-4 text-[15px] sm:text-base text-stone-600 leading-relaxed">
-            Khu vực dành riêng cho các tài khoản Google thuộc Ban điều hành đã được phê duyệt để thêm, chỉnh sửa, thay ảnh và quản lý bài đăng 3 ngôn ngữ (Việt · Nhật · Anh).
+            Đăng nhập bằng tài khoản Google Ban điều hành để đăng và quản lý bài viết.
           </p>
 
           {authError && (
@@ -663,10 +813,10 @@ export function AdminCmsPage({
           {user && !accessStatus.allowed && (
             <div className="mt-5 bg-amber-50 border border-amber-300 text-stone-800 p-4 rounded-[3px] text-[15px]">
               <p className="font-semibold text-[#9a3412]">
-                Tài khoản chưa nằm trong danh sách Ban điều hành
+                Tài khoản chưa được cấp quyền
               </p>
               <p className="mt-1 text-stone-700">
-                Bạn đang đăng nhập bằng <strong>{user.email}</strong>. Vui lòng liên hệ Trưởng nhóm để thêm email này vào tab <em>Ban điều hành</em> hoặc chuyển sang tài khoản Google khác đã được duyệt.
+                Email <strong>{user.email}</strong> chưa có trong danh sách Ban điều hành.
               </p>
               <button
                 type="button"
@@ -674,7 +824,7 @@ export function AdminCmsPage({
                 className="mt-3 inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#56381e] underline cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
-                <span>Đăng xuất & chọn tài khoản khác</span>
+                <span>Đổi tài khoản Google</span>
               </button>
             </div>
           )}
@@ -686,7 +836,7 @@ export function AdminCmsPage({
               className="mt-6 w-full inline-flex items-center justify-center gap-2.5 px-6 py-3 text-base font-semibold text-white bg-[#56381e] hover:bg-[#c45b08] rounded-[3px] transition-colors cursor-pointer"
             >
               <ShieldCheck className="w-5 h-5" />
-              <span>Đăng nhập bằng Google (Ban điều hành)</span>
+              <span>Đăng nhập bằng Google</span>
             </button>
           )}
         </div>
@@ -699,9 +849,9 @@ export function AdminCmsPage({
   const featuredCount = displayPosts.filter((p) => p.featured).length;
 
   return (
-    <div className="bg-[#f8f5ef] min-h-screen pb-16">
+    <div className="bg-grid-cream min-h-screen pb-16">
       {/* Top CMS Workspace Header */}
-      <section className="bg-white border-b border-stone-200 py-5 sm:py-6">
+      <section className="bg-grid-light border-b border-stone-200 py-5 sm:py-6">
         <div className="max-w-[1220px] mx-auto px-4 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2.5 text-[15px] text-stone-600">
@@ -715,13 +865,9 @@ export function AdminCmsPage({
               </button>
               <span className="text-stone-300">/</span>
               <span className="font-semibold text-[#56381e]">Quản trị CMS</span>
-              <span className="text-stone-300">·</span>
-              <span className="text-emerald-800 font-medium">
-                {hasCloudData ? 'Đang đồng bộ Cloud Firestore' : 'Chế độ dữ liệu mẫu'}
-              </span>
             </div>
             <h1 className="mt-1.5 font-serif text-2xl sm:text-3xl font-semibold text-stone-900">
-              Hệ thống Quản lý Bài đăng & Tin tức
+              Quản lý Bài viết & Tin tức
             </h1>
           </div>
 
@@ -743,7 +889,7 @@ export function AdminCmsPage({
                   {user.displayName || user.email}
                 </div>
                 <div className="text-stone-500">
-                  {user.email} · {accessStatus.role === 'owner' ? 'Trưởng nhóm / Owner' : 'Ban Content / Editor'}
+                  {user.email} · {accessStatus.role === 'owner' ? 'Trưởng nhóm' : 'Ban Content'}
                 </div>
               </div>
             </div>
@@ -760,7 +906,7 @@ export function AdminCmsPage({
         </div>
 
         {/* Workspace Navigation Tabs */}
-        <div className="max-w-[1220px] mx-auto px-4 sm:px-6 mt-5 flex items-center gap-2 border-t border-stone-100 pt-4">
+        <div className="max-w-[1220px] mx-auto px-4 sm:px-6 mt-5 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-4">
           <button
             type="button"
             onClick={() => setActiveTab('posts')}
@@ -770,7 +916,19 @@ export function AdminCmsPage({
                 : 'bg-white text-stone-700 border-stone-300 hover:border-[#e07000]'
             }`}
           >
-            Bài viết & Phóng sự ảnh ({displayPosts.length})
+            Bài viết ({displayPosts.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('members')}
+            className={`inline-flex items-center gap-1.5 px-4 py-2 text-[15px] font-semibold rounded-[3px] border transition-colors cursor-pointer ${
+              activeTab === 'members'
+                ? 'bg-[#56381e] text-white border-[#56381e]'
+                : 'bg-white text-stone-700 border-stone-300 hover:border-[#e07000]'
+            }`}
+          >
+            <UserCheck className="w-4 h-4" />
+            <span>Thành viên ({displayMembers.length})</span>
           </button>
           <button
             type="button"
@@ -782,7 +940,7 @@ export function AdminCmsPage({
             }`}
           >
             <Users className="w-4 h-4" />
-            <span>Tài khoản Ban điều hành</span>
+            <span>Ban điều hành</span>
           </button>
         </div>
       </section>
@@ -837,69 +995,19 @@ export function AdminCmsPage({
             </div>
           </div>
 
-          {/* Seed Banner if Cloud Firestore doesn't have initial posts yet */}
-          {!hasCloudData && (
-            <div className="bg-white border border-[#8f7546] p-4 sm:p-5 rounded-[4px] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h2 className="font-serif text-lg font-semibold text-stone-900">
-                  Khởi tạo dữ liệu bài viết lên Cloud Firestore
-                </h2>
-                <p className="text-[15px] text-stone-600 mt-1">
-                  Hiện trang web đang hiển thị {CULTURAL_ACTIVITIES.length} bài viết mẫu ban đầu. Bấm nút bên cạnh để nạp các bài này lên Cloud để chỉnh sửa, thay ảnh hoặc xoá trực tiếp.
-                </p>
-              </div>
-              <button
-                type="button"
-                disabled={seeding}
-                onClick={handleSeedToCloud}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-[15px] font-semibold text-white bg-[#8f7546] hover:bg-[#56381e] rounded-[3px] whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
-              >
-                <CloudUpload className="w-4 h-4" />
-                <span>{seeding ? 'Đang đồng bộ...' : 'Nạp bài viết mẫu lên Cloud'}</span>
-              </button>
-            </div>
-          )}
-
           {/* Filter & Create Toolbar */}
           <div className="bg-white border border-stone-200 p-4 rounded-[4px] flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5 flex-1">
-              <div className="relative flex-1 min-w-[200px] max-w-sm">
+              <div className="relative flex-1 min-w-[200px] max-w-md">
                 <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Tìm theo tiêu đề, địa điểm..."
+                  placeholder="Tìm bài viết..."
                   className="w-full pl-9 pr-3 py-2 text-[15px] border border-stone-300 rounded-[3px] focus:outline-none focus:border-[#e07000]"
                 />
               </div>
-
-              <select
-                value={statusFilter}
-                onChange={(e) =>
-                  setStatusFilter(
-                    e.target.value as 'all' | 'upcoming' | 'completed' | 'featured'
-                  )
-                }
-                className="px-3 py-2 text-[15px] border border-stone-300 rounded-[3px] bg-white focus:outline-none focus:border-[#e07000]"
-              >
-                <option value="all">Tất cả trạng thái</option>
-                <option value="upcoming">Sắp diễn ra</option>
-                <option value="completed">Đã tổ chức</option>
-                <option value="featured">Tin nổi bật</option>
-              </select>
-
-              <select
-                value={categoryFilter}
-                onChange={(e) => setCategoryFilter(e.target.value as ActivityCategory)}
-                className="px-3 py-2 text-[15px] border border-stone-300 rounded-[3px] bg-white focus:outline-none focus:border-[#e07000]"
-              >
-                <option value="all">Tất cả chuyên mục</option>
-                <option value="performance">{copy.categories.performance}</option>
-                <option value="exhibition">{copy.categories.exhibition}</option>
-                <option value="workshop">{copy.categories.workshop}</option>
-                <option value="community">{copy.categories.community}</option>
-              </select>
             </div>
 
             <button
@@ -916,7 +1024,7 @@ export function AdminCmsPage({
           <div className="space-y-3.5">
             {filteredPosts.length === 0 ? (
               <div className="bg-white border border-stone-200 p-10 text-center rounded-[4px] text-[15px] text-stone-500">
-                Không có bài viết nào phù hợp với bộ lọc hiện tại.
+                Chưa có bài viết nào.
               </div>
             ) : (
               filteredPosts.map((post) => (
@@ -943,8 +1051,6 @@ export function AdminCmsPage({
                       >
                         {post.status === 'upcoming' ? 'Sắp diễn ra' : 'Đã tổ chức'}
                       </span>
-                      <span>·</span>
-                      <span>{post.categoryLabel.vi}</span>
                       <span>·</span>
                       <span>{post.displayDate}</span>
                       <span>·</span>
@@ -994,34 +1100,32 @@ export function AdminCmsPage({
                       <span>Sửa</span>
                     </button>
 
-                    {post.source === 'cloud' && (
-                      confirmDeleteId === post.id ? (
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => handleDeletePost(post.id)}
-                            className="px-3 py-2 text-sm font-semibold bg-red-700 hover:bg-red-800 text-white rounded-[3px] cursor-pointer"
-                          >
-                            Xác nhận xoá
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDeleteId(null)}
-                            className="px-2.5 py-2 text-sm text-stone-600 border border-stone-300 rounded-[3px] cursor-pointer"
-                          >
-                            Huỷ
-                          </button>
-                        </div>
-                      ) : (
+                    {confirmDeleteId === post.id ? (
+                      <div className="flex items-center gap-1.5">
                         <button
                           type="button"
-                          onClick={() => setConfirmDeleteId(post.id)}
-                          aria-label="Xoá bài viết"
-                          className="inline-flex items-center gap-1 px-3 py-2 text-sm font-medium border border-red-200 text-red-700 hover:bg-red-50 rounded-[3px] cursor-pointer"
+                          onClick={() => handleDeletePost(post.id)}
+                          className="px-3 py-2 text-sm font-semibold bg-red-700 hover:bg-red-800 text-white rounded-[3px] cursor-pointer"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          Xác nhận
                         </button>
-                      )
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="px-2.5 py-2 text-sm text-stone-600 border border-stone-300 rounded-[3px] cursor-pointer"
+                        >
+                          Huỷ
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(post.id)}
+                        aria-label="Xoá bài viết"
+                        className="inline-flex items-center gap-1 px-3 py-2 text-sm font-medium border border-red-200 text-red-700 hover:bg-red-50 rounded-[3px] cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     )}
                   </div>
                 </article>
@@ -1031,16 +1135,161 @@ export function AdminCmsPage({
         </div>
       )}
 
-      {/* TAB 2: EXECUTIVE BOARD ADMIN ALLOWLIST */}
+      {/* TAB 2: TEAM MEMBERS MANAGER */}
+      {activeTab === 'members' && (
+        <div className="max-w-[1220px] mx-auto px-4 sm:px-6 mt-6 space-y-5">
+          {!hasCloudMembers && (
+            <div className="bg-[#fdf8f0] border border-[#d4b075] p-4 rounded-[4px] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="text-[15px] text-stone-700">
+                Đang hiển thị danh sách thành viên mặc định. Nhấn <strong>Đồng bộ lên Cloud</strong> hoặc chỉnh sửa trực tiếp bất kỳ thành viên nào để lưu trên hệ thống.
+              </div>
+              <button
+                type="button"
+                disabled={syncingMembers}
+                onClick={handleSyncBuiltInMembers}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-[#56381e] hover:bg-[#c45b08] rounded-[3px] whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+              >
+                <RefreshCw className={`w-4 h-4 ${syncingMembers ? 'animate-spin' : ''}`} />
+                <span>{syncingMembers ? 'Đang đồng bộ...' : 'Đồng bộ lên Cloud'}</span>
+              </button>
+            </div>
+          )}
+
+          {/* Filter & Add Member Toolbar */}
+          <div className="bg-white border border-stone-200 p-4 rounded-[4px] flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5 flex-1">
+              <div className="relative flex-1 min-w-[200px] max-w-sm">
+                <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={memberSearchQuery}
+                  onChange={(e) => setMemberSearchQuery(e.target.value)}
+                  placeholder="Tìm tên, vai trò, trường..."
+                  className="w-full pl-9 pr-3 py-2 text-[15px] border border-stone-300 rounded-[3px] focus:outline-none focus:border-[#e07000]"
+                />
+              </div>
+
+              <select
+                value={memberDeptFilter}
+                onChange={(e) => setMemberDeptFilter(e.target.value as TeamDepartment)}
+                className="px-3 py-2 text-[15px] border border-stone-300 rounded-[3px] bg-white focus:outline-none focus:border-[#e07000]"
+              >
+                <option value="all">Tất cả ban</option>
+                <option value="leadership_hr">Điều hành & Nhân sự</option>
+                <option value="content">Ban Nội dung (Content)</option>
+                <option value="event_finance">Sự kiện & Tài chính</option>
+                <option value="tech_logistics">Kỹ thuật & Hậu cần</option>
+              </select>
+            </div>
+
+            <button
+              type="button"
+              onClick={openCreateMemberEditor}
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-[15px] font-semibold text-white bg-[#56381e] hover:bg-[#c45b08] rounded-[3px] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <UserPlus className="w-4 h-4" />
+              <span>Thêm thành viên mới</span>
+            </button>
+          </div>
+
+          {/* Members Roster List */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {filteredMembers.length === 0 ? (
+              <div className="lg:col-span-2 bg-white border border-stone-200 p-10 text-center rounded-[4px] text-[15px] text-stone-500">
+                Không tìm thấy thành viên phù hợp.
+              </div>
+            ) : (
+              filteredMembers.map((member) => (
+                <article
+                  key={member.id}
+                  className="bg-white border border-stone-200 rounded-[4px] p-4 flex flex-col sm:flex-row sm:items-center gap-4 hover:border-[#8f7546] transition-colors"
+                >
+                  <div className="w-24 h-24 sm:w-24 sm:h-24 bg-stone-100 rounded-[4px] overflow-hidden shrink-0 border border-stone-200 photo-pumpkin-frame">
+                    <SafeImage
+                      src={member.avatar}
+                      alt={member.name}
+                      className={`w-full h-full object-cover ${member.avatarPosition ?? 'object-top'}`}
+                    />
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wide">
+                      <span className="text-[#8f7546] tabular-nums">#{member.order}</span>
+                      {member.highlight && (
+                        <span className="inline-flex items-center gap-1 text-[#c45b08]">
+                          <Sparkles className="w-3.5 h-3.5" />
+                          <span>Trưởng nhóm</span>
+                        </span>
+                      )}
+                      <span className="text-stone-400">·</span>
+                      <span className="text-[#56381e]">{member.role.vi}</span>
+                    </div>
+
+                    <h3 className="mt-0.5 font-sans text-lg font-bold text-stone-900 truncate">
+                      {member.name}
+                    </h3>
+                    <p className="text-xs text-stone-500 truncate">{member.furigana}</p>
+
+                    <div className="mt-1.5 flex items-center gap-1.5 text-sm text-stone-600 truncate">
+                      <GraduationCap className="w-3.5 h-3.5 text-[#8f7546] shrink-0" />
+                      <span className="truncate">
+                        {member.affiliation.vi} · {member.yearOrStatus.vi}
+                      </span>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openEditMemberEditor(member)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-semibold bg-[#56381e] hover:bg-[#c45b08] text-white rounded-[3px] cursor-pointer transition-colors"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        <span>Sửa</span>
+                      </button>
+
+                      {confirmDeleteMemberId === member.id ? (
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteMember(member.id)}
+                            className="px-3 py-1.5 text-sm font-semibold bg-red-700 hover:bg-red-800 text-white rounded-[3px] cursor-pointer"
+                          >
+                            Xác nhận xoá
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteMemberId(null)}
+                            className="px-2.5 py-1.5 text-sm text-stone-600 border border-stone-300 rounded-[3px] cursor-pointer"
+                          >
+                            Huỷ
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteMemberId(member.id)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium border border-red-200 text-red-700 hover:bg-red-50 rounded-[3px] cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Xoá</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: EXECUTIVE BOARD ADMIN ALLOWLIST */}
       {activeTab === 'admins' && (
         <div className="max-w-[1000px] mx-auto px-4 sm:px-6 mt-6 space-y-6">
           <div className="bg-white border border-stone-200 rounded-[4px] p-5 sm:p-6">
             <h2 className="font-serif text-xl sm:text-2xl font-semibold text-stone-900">
-              Cấp quyền Quản trị cho Thành viên Ban Điều Hành
+              Cấp quyền Ban điều hành
             </h2>
-            <p className="mt-1.5 text-[15px] text-stone-600">
-              Nhập địa chỉ Gmail / Google của thành viên Ban điều hành để họ có thể đăng nhập vào trang Quản trị CMS và đăng bài mới.
-            </p>
 
             {adminError && (
               <div className="mt-4 bg-red-50 border border-red-200 text-red-800 p-3 text-[15px] rounded-[3px]">
@@ -1050,7 +1299,7 @@ export function AdminCmsPage({
 
             <form
               onSubmit={handleAddAdmin}
-              className="mt-5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end"
+              className="mt-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end"
             >
               <div className="sm:col-span-5">
                 <label className="block text-[15px] font-semibold text-stone-700 mb-1">
@@ -1061,7 +1310,7 @@ export function AdminCmsPage({
                   required
                   value={newAdminEmail}
                   onChange={(e) => setNewAdminEmail(e.target.value)}
-                  placeholder="thanhvien@gmail.com"
+                  placeholder="email@gmail.com"
                   className="w-full px-3 py-2 text-[15px] border border-stone-300 rounded-[3px] focus:outline-none focus:border-[#e07000]"
                 />
               </div>
@@ -1074,7 +1323,7 @@ export function AdminCmsPage({
                   type="text"
                   value={newAdminName}
                   onChange={(e) => setNewAdminName(e.target.value)}
-                  placeholder="VD: Nguyễn Phi Yến (Trưởng nhóm)"
+                  placeholder="Họ và tên"
                   className="w-full px-3 py-2 text-[15px] border border-stone-300 rounded-[3px] focus:outline-none focus:border-[#e07000]"
                 />
               </div>
@@ -1088,8 +1337,8 @@ export function AdminCmsPage({
                   onChange={(e) => setNewAdminRole(e.target.value as 'editor' | 'owner')}
                   className="w-full px-3 py-2 text-[15px] border border-stone-300 rounded-[3px] bg-white focus:outline-none focus:border-[#e07000]"
                 >
-                  <option value="editor">Ban Content (Editor)</option>
-                  <option value="owner">Ban Điều Hành (Owner)</option>
+                  <option value="editor">Ban Content</option>
+                  <option value="owner">Ban Điều Hành</option>
                 </select>
               </div>
 
@@ -1099,7 +1348,7 @@ export function AdminCmsPage({
                   className="inline-flex items-center gap-2 px-5 py-2.5 text-[15px] font-semibold text-white bg-[#56381e] hover:bg-[#c45b08] rounded-[3px] cursor-pointer"
                 >
                   <UserPlus className="w-4 h-4" />
-                  <span>Cấp quyền quản trị</span>
+                  <span>Cấp quyền</span>
                 </button>
               </div>
             </form>
@@ -1107,7 +1356,7 @@ export function AdminCmsPage({
 
           <div className="bg-white border border-stone-200 rounded-[4px] p-5 sm:p-6">
             <h3 className="font-serif text-xl font-semibold text-stone-900">
-              Danh sách Tài khoản đã được duyệt
+              Danh sách Ban điều hành
             </h3>
 
             <div className="mt-4 divide-y divide-stone-100">
@@ -1120,16 +1369,14 @@ export function AdminCmsPage({
                     <div className="font-semibold text-stone-900 text-[15px]">
                       {email}
                     </div>
-                    <div className="text-sm text-stone-500">
-                      Quản trị viên gốc (Bootstrapped Owner)
-                    </div>
+                    <div className="text-sm text-stone-500">Quản trị viên chính</div>
                   </div>
                   <span className="text-sm font-medium text-[#785c34]">Cố định</span>
                 </div>
               ))}
 
               {adminsLoading ? (
-                <p className="py-4 text-[15px] text-stone-500">Đang tải danh sách...</p>
+                <p className="py-4 text-[15px] text-stone-500">Đang tải...</p>
               ) : (
                 admins.map((entry) => (
                   <div
@@ -1141,7 +1388,7 @@ export function AdminCmsPage({
                         {entry.displayName} · {entry.email}
                       </div>
                       <div className="text-sm text-stone-500">
-                        Vai trò: {entry.role === 'owner' ? 'Owner' : 'Editor'} · Duyệt bởi {entry.addedByEmail}
+                        {entry.role === 'owner' ? 'Ban Điều Hành' : 'Ban Content'} · Duyệt bởi {entry.addedByEmail}
                       </div>
                     </div>
                     <button
@@ -1173,7 +1420,7 @@ export function AdminCmsPage({
           >
             <div className="bg-[#56381e] text-white px-5 py-4 flex items-center justify-between">
               <h2 className="font-serif text-xl sm:text-2xl font-semibold">
-                {isNewPost ? 'Tạo bài viết mới (3 ngôn ngữ)' : 'Chỉnh sửa bài viết'}
+                {isNewPost ? 'Tạo bài viết mới' : 'Chỉnh sửa bài viết'}
               </h2>
               <button
                 type="button"
@@ -1191,28 +1438,8 @@ export function AdminCmsPage({
                 </div>
               )}
 
-              {/* 1. Shared Classification & Date */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                <div>
-                  <label className="block text-[15px] font-semibold text-stone-700 mb-1">
-                    Chuyên mục
-                  </label>
-                  <select
-                    value={formState.category}
-                    onChange={(e) =>
-                      handleCategoryChange(
-                        e.target.value as Exclude<ActivityCategory, 'all'>
-                      )
-                    }
-                    className="w-full px-3 py-2 text-[15px] border border-stone-300 rounded-[3px] bg-white"
-                  >
-                    <option value="workshop">Workshop trải nghiệm</option>
-                    <option value="exhibition">Triển lãm theo chủ đề</option>
-                    <option value="performance">Biểu diễn nghệ thuật</option>
-                    <option value="community">Giao lưu cộng đồng</option>
-                  </select>
-                </div>
-
+              {/* 1. Status, Date & Attendance */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
                   <label className="block text-[15px] font-semibold text-stone-700 mb-1">
                     Trạng thái
@@ -1254,7 +1481,7 @@ export function AdminCmsPage({
 
                 <div>
                   <label className="block text-[15px] font-semibold text-stone-700 mb-1">
-                    Quy mô / Lượt tham gia
+                    Quy mô tham dự
                   </label>
                   <input
                     type="text"
@@ -1262,7 +1489,7 @@ export function AdminCmsPage({
                     onChange={(e) =>
                       setFormState((prev) => ({ ...prev, participants: e.target.value }))
                     }
-                    placeholder="VD: 40 chỗ hoặc 250+"
+                    placeholder="Số lượng"
                     className="w-full px-3 py-2 text-[15px] border border-stone-300 rounded-[3px]"
                   />
                 </div>
@@ -1278,7 +1505,7 @@ export function AdminCmsPage({
                     }
                     className="w-4 h-4 accent-[#c45b08]"
                   />
-                  <span>Ghim làm Tin Nổi bật trên Carousel Trang chủ</span>
+                  <span>Hiển thị ở Tin nổi bật</span>
                 </label>
               </div>
 
@@ -1286,7 +1513,7 @@ export function AdminCmsPage({
               <div className="bg-[#f8f5ef] border border-stone-200 p-4 rounded-[4px] space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-serif text-lg font-semibold text-stone-900">
-                    Ảnh bìa bài viết (Tải từ thiết bị hoặc Dán URL)
+                    Ảnh bìa
                   </h3>
                   <div className="flex items-center gap-2">
                     <input
@@ -1307,7 +1534,7 @@ export function AdminCmsPage({
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold bg-[#56381e] hover:bg-[#c45b08] text-white rounded-[3px] cursor-pointer disabled:opacity-60"
                     >
                       <Upload className="w-4 h-4" />
-                      <span>{uploadingCover ? 'Đang nén ảnh...' : 'Tải ảnh từ máy'}</span>
+                      <span>{uploadingCover ? 'Đang tải...' : 'Tải ảnh từ máy'}</span>
                     </button>
                   </div>
                 </div>
@@ -1320,16 +1547,13 @@ export function AdminCmsPage({
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <div className="sm:col-span-8 space-y-2">
-                    <label className="block text-sm font-medium text-stone-700">
-                      Hoặc dán đường dẫn ảnh (URL) bên ngoài:
-                    </label>
+                  <div className="sm:col-span-8">
                     <div className="flex gap-2">
                       <input
                         type="text"
                         value={coverUrlInput}
                         onChange={(e) => setCoverUrlInput(e.target.value)}
-                        placeholder="https://..."
+                        placeholder="Dán URL ảnh..."
                         className="flex-1 px-3 py-2 text-[15px] bg-white border border-stone-300 rounded-[3px]"
                       />
                       <button
@@ -1344,25 +1568,21 @@ export function AdminCmsPage({
                         }}
                         className="px-3.5 py-2 text-sm font-semibold bg-white border border-stone-300 hover:border-[#e07000] rounded-[3px] cursor-pointer"
                       >
-                        Áp dụng URL
+                        Áp dụng
                       </button>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* 3. Trilingual Content Tabs (VI / JA / EN) */}
+              {/* 3. Bilingual Content Tabs (VI / JA) */}
               <div className="border border-stone-200 rounded-[4px] overflow-hidden">
                 <div className="bg-stone-100 border-b border-stone-200 px-3 pt-2.5 flex flex-wrap gap-1.5">
-                  {(['vi', 'ja', 'en'] as FormLang[]).map((lang) => {
+                  {(['vi', 'ja'] as FormLang[]).map((lang) => {
                     const active = formLang === lang;
                     const ready = isLangComplete(lang);
                     const label =
-                      lang === 'vi'
-                        ? 'Tiếng Việt (VI)'
-                        : lang === 'ja'
-                          ? '日本語 (JA)'
-                          : 'English (EN)';
+                      lang === 'vi' ? 'Tiếng Việt (VI)' : '日本語 (JA)';
                     return (
                       <button
                         key={lang}
@@ -1427,48 +1647,26 @@ export function AdminCmsPage({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
-                      <label className="block text-[15px] font-semibold text-stone-700 mb-1">
-                        Phụ đề ngắn ({formLang.toUpperCase()}) *
-                      </label>
-                      <input
-                        type="text"
-                        value={formState.subtitle[formLang]}
-                        onChange={(e) =>
-                          setFormState((prev) => ({
-                            ...prev,
-                            subtitle: { ...prev.subtitle, [formLang]: e.target.value },
-                          }))
-                        }
-                        className="w-full px-3 py-2 text-[15px] border border-stone-300 rounded-[3px]"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[15px] font-semibold text-stone-700 mb-1">
-                        Nhãn chuyên mục / Hình thức ({formLang.toUpperCase()})
-                      </label>
-                      <input
-                        type="text"
-                        value={formState.categoryLabel[formLang]}
-                        onChange={(e) =>
-                          setFormState((prev) => ({
-                            ...prev,
-                            categoryLabel: {
-                              ...prev.categoryLabel,
-                              [formLang]: e.target.value,
-                            },
-                          }))
-                        }
-                        className="w-full px-3 py-2 text-[15px] border border-stone-300 rounded-[3px]"
-                      />
-                    </div>
+                  <div>
+                    <label className="block text-[15px] font-semibold text-stone-700 mb-1">
+                      Phụ đề ({formLang.toUpperCase()}) *
+                    </label>
+                    <input
+                      type="text"
+                      value={formState.subtitle[formLang]}
+                      onChange={(e) =>
+                        setFormState((prev) => ({
+                          ...prev,
+                          subtitle: { ...prev.subtitle, [formLang]: e.target.value },
+                        }))
+                      }
+                      className="w-full px-3 py-2 text-[15px] border border-stone-300 rounded-[3px]"
+                    />
                   </div>
 
                   <div>
                     <label className="block text-[15px] font-semibold text-stone-700 mb-1">
-                      Tóm tắt hiển thị ngoài thẻ ({formLang.toUpperCase()}) *
+                      Tóm tắt ({formLang.toUpperCase()}) *
                     </label>
                     <textarea
                       rows={2}
@@ -1485,7 +1683,7 @@ export function AdminCmsPage({
 
                   <div>
                     <label className="block text-[15px] font-semibold text-stone-700 mb-1">
-                      Nội dung chi tiết ({formLang.toUpperCase()}) — Xuống 2 dòng để tách đoạn *
+                      Nội dung ({formLang.toUpperCase()}) *
                     </label>
                     <textarea
                       rows={5}
@@ -1496,6 +1694,7 @@ export function AdminCmsPage({
                           bodyText: { ...prev.bodyText, [formLang]: e.target.value },
                         }))
                       }
+                      placeholder="Mỗi đoạn cách nhau một dòng trống..."
                       className="w-full px-3 py-2 text-[15px] border border-stone-300 rounded-[3px]"
                     />
                   </div>
@@ -1505,14 +1704,9 @@ export function AdminCmsPage({
               {/* 4. Multi-photo Gallery Manager */}
               <div className="bg-[#f8f5ef] border border-stone-200 p-4 rounded-[4px] space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h3 className="font-serif text-lg font-semibold text-stone-900">
-                      Bộ sưu tập ảnh phóng sự ({formState.gallery.length}/6)
-                    </h3>
-                    <p className="text-sm text-stone-600">
-                      Chú thích bên dưới đang sửa cho ngôn ngữ: <strong>{formLang.toUpperCase()}</strong>
-                    </p>
-                  </div>
+                  <h3 className="font-serif text-lg font-semibold text-stone-900">
+                    Thư viện ảnh ({formState.gallery.length}/6)
+                  </h3>
 
                   <div className="flex flex-wrap items-center gap-2">
                     <input
@@ -1533,7 +1727,7 @@ export function AdminCmsPage({
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold bg-white border border-[#8f7546] text-[#56381e] hover:border-[#e07000] rounded-[3px] cursor-pointer disabled:opacity-50"
                     >
                       <ImagePlus className="w-4 h-4" />
-                      <span>{uploadingGallery ? 'Đang xử lý...' : 'Thêm ảnh từ máy'}</span>
+                      <span>{uploadingGallery ? 'Đang tải...' : 'Thêm ảnh'}</span>
                     </button>
                   </div>
                 </div>
@@ -1544,7 +1738,7 @@ export function AdminCmsPage({
                     type="text"
                     value={galleryUrlInput}
                     onChange={(e) => setGalleryUrlInput(e.target.value)}
-                    placeholder="Hoặc dán URL ảnh thêm vào phóng sự..."
+                    placeholder="Dán URL ảnh..."
                     className="flex-1 px-3 py-2 text-[15px] bg-white border border-stone-300 rounded-[3px]"
                   />
                   <button
@@ -1606,7 +1800,7 @@ export function AdminCmsPage({
                               }
                               className="text-xs font-medium text-red-700 hover:underline cursor-pointer"
                             >
-                              Xoá ảnh này
+                              Xoá
                             </button>
                           </div>
                         </div>
@@ -1623,7 +1817,7 @@ export function AdminCmsPage({
                   onClick={() => setEditorOpen(false)}
                   className="px-5 py-2.5 text-[15px] font-medium text-stone-700 border border-stone-300 rounded-[3px] cursor-pointer"
                 >
-                  Huỷ bỏ
+                  Huỷ
                 </button>
                 <button
                   type="submit"
@@ -1631,9 +1825,386 @@ export function AdminCmsPage({
                   className="px-6 py-2.5 text-[15px] font-semibold text-white bg-[#56381e] hover:bg-[#c45b08] rounded-[3px] transition-colors cursor-pointer disabled:opacity-60"
                 >
                   {savingPost
-                    ? 'Đang lưu bài viết...'
+                    ? 'Đang lưu...'
                     : isNewPost
-                      ? 'Đăng bài viết'
+                      ? 'Đăng bài'
+                      : 'Lưu thay đổi'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MEMBER CREATE / EDIT MODAL */}
+      {memberEditorOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-stone-950/75 backdrop-blur-[2px] flex items-start justify-center p-2 sm:p-6 overflow-y-auto"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setMemberEditorOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white w-full max-w-3xl rounded-[4px] border border-stone-300 shadow-2xl my-2 sm:my-6 overflow-hidden"
+          >
+            <div className="bg-[#56381e] text-white px-5 py-4 flex items-center justify-between">
+              <h2 className="font-serif text-xl sm:text-2xl font-semibold">
+                {isNewMember ? 'Thêm thành viên mới' : 'Chỉnh sửa thông tin thành viên'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setMemberEditorOpen(false)}
+                className="w-9 h-9 inline-flex items-center justify-center rounded hover:bg-white/15 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveMember} className="p-5 sm:p-7 space-y-6">
+              {memberFormError && (
+                <div className="bg-red-50 border border-red-200 text-red-800 p-3.5 text-[15px] rounded-[3px]">
+                  {memberFormError}
+                </div>
+              )}
+
+              {/* 1. Basic Member Info */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block text-[15px] font-semibold text-stone-700 mb-1">
+                    Họ và tên *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={memberFormState.name}
+                    onChange={(e) =>
+                      setMemberFormState((prev) => ({ ...prev, name: e.target.value }))
+                    }
+                    placeholder="Nguyễn Văn A"
+                    className="w-full px-3 py-2 text-[15px] border border-stone-300 rounded-[3px]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[15px] font-semibold text-stone-700 mb-1">
+                    Phiên âm Furigana / Katakana *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={memberFormState.furigana}
+                    onChange={(e) =>
+                      setMemberFormState((prev) => ({ ...prev, furigana: e.target.value }))
+                    }
+                    placeholder="グエン バン A"
+                    className="w-full px-3 py-2 text-[15px] border border-stone-300 rounded-[3px]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[15px] font-semibold text-stone-700 mb-1">
+                    Ban chuyên môn
+                  </label>
+                  <select
+                    value={memberFormState.department}
+                    onChange={(e) =>
+                      setMemberFormState((prev) => ({
+                        ...prev,
+                        department: e.target.value as Exclude<TeamDepartment, 'all'>,
+                      }))
+                    }
+                    className="w-full px-3 py-2 text-[15px] border border-stone-300 rounded-[3px] bg-white"
+                  >
+                    <option value="leadership_hr">Điều hành & Nhân sự</option>
+                    <option value="content">Ban Nội dung (Content)</option>
+                    <option value="event_finance">Sự kiện & Tài chính</option>
+                    <option value="tech_logistics">Kỹ thuật & Hậu cần</option>
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[15px] font-semibold text-stone-700 mb-1">
+                      Giới tính
+                    </label>
+                    <select
+                      value={memberFormState.gender}
+                      onChange={(e) =>
+                        setMemberFormState((prev) => ({
+                          ...prev,
+                          gender: e.target.value === 'male' ? 'male' : 'female',
+                        }))
+                      }
+                      className="w-full px-3 py-2 text-[15px] border border-stone-300 rounded-[3px] bg-white"
+                    >
+                      <option value="female">Nữ</option>
+                      <option value="male">Nam</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[15px] font-semibold text-stone-700 mb-1">
+                      Thứ tự
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={1000}
+                      value={memberFormState.order}
+                      onChange={(e) =>
+                        setMemberFormState((prev) => ({
+                          ...prev,
+                          order: Number(e.target.value) || 1,
+                        }))
+                      }
+                      className="w-full px-3 py-2 text-[15px] border border-stone-300 rounded-[3px]"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <label className="inline-flex items-center gap-2 text-[15px] font-medium text-stone-800 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={memberFormState.highlight}
+                    onChange={(e) =>
+                      setMemberFormState((prev) => ({
+                        ...prev,
+                        highlight: e.target.checked,
+                      }))
+                    }
+                    className="w-4 h-4 accent-[#c45b08]"
+                  />
+                  <span>Trưởng nhóm (hiển thị hàng ngang đầu tiên)</span>
+                </label>
+
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium text-stone-600">Canh ảnh:</span>
+                  <select
+                    value={memberFormState.avatarPosition}
+                    onChange={(e) =>
+                      setMemberFormState((prev) => ({
+                        ...prev,
+                        avatarPosition: e.target.value as
+                          | 'object-top'
+                          | 'object-center'
+                          | 'object-bottom',
+                      }))
+                    }
+                    className="px-2.5 py-1.5 text-sm border border-stone-300 rounded-[3px] bg-white"
+                  >
+                    <option value="object-top">Trên (mặc định)</option>
+                    <option value="object-center">Giữa</option>
+                    <option value="object-bottom">Dưới</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* 2. Portrait Upload / URL */}
+              <div className="bg-[#f8f5ef] border border-stone-200 p-4 rounded-[4px] space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-serif text-lg font-semibold text-stone-900">
+                    Ảnh chân dung thành viên
+                  </h3>
+                  <div>
+                    <input
+                      ref={memberAvatarFileRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) void handleMemberAvatarUpload(file);
+                        e.target.value = '';
+                      }}
+                    />
+                    <button
+                      type="button"
+                      disabled={uploadingMemberAvatar}
+                      onClick={() => memberAvatarFileRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold bg-[#56381e] hover:bg-[#c45b08] text-white rounded-[3px] cursor-pointer disabled:opacity-60"
+                    >
+                      <Upload className="w-4 h-4" />
+                      <span>
+                        {uploadingMemberAvatar ? 'Đang tải...' : 'Tải ảnh từ máy'}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+                  <div className="sm:col-span-4 aspect-[4/3] bg-stone-200 rounded-[3px] overflow-hidden border border-stone-300">
+                    <SafeImage
+                      src={memberFormState.avatar}
+                      alt={memberFormState.name || 'Preview'}
+                      className={`w-full h-full object-cover ${memberFormState.avatarPosition}`}
+                    />
+                  </div>
+                  <div className="sm:col-span-8">
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={memberAvatarUrlInput}
+                        onChange={(e) => setMemberAvatarUrlInput(e.target.value)}
+                        placeholder="Dán URL ảnh thành viên..."
+                        className="flex-1 px-3 py-2 text-[15px] bg-white border border-stone-300 rounded-[3px]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (memberAvatarUrlInput.trim()) {
+                            setMemberFormState((prev) => ({
+                              ...prev,
+                              avatar: memberAvatarUrlInput.trim(),
+                            }));
+                          }
+                        }}
+                        className="px-3.5 py-2 text-sm font-semibold bg-white border border-stone-300 hover:border-[#e07000] rounded-[3px] cursor-pointer"
+                      >
+                        Áp dụng
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* 3. Bilingual Member Details (VI / JA) */}
+              <div className="border border-stone-200 rounded-[4px] overflow-hidden">
+                <div className="bg-stone-100 border-b border-stone-200 px-3 pt-2.5 flex flex-wrap gap-1.5">
+                  {(['vi', 'ja'] as FormLang[]).map((lang) => {
+                    const active = memberFormLang === lang;
+                    const ready = isMemberLangComplete(lang);
+                    const label =
+                      lang === 'vi' ? 'Tiếng Việt (VI)' : '日本語 (JA)';
+                    return (
+                      <button
+                        key={lang}
+                        type="button"
+                        onClick={() => setMemberFormLang(lang)}
+                        className={`px-4 py-2 text-[15px] font-semibold rounded-t-[3px] border-t border-x transition-colors cursor-pointer flex items-center gap-2 ${
+                          active
+                            ? 'bg-white text-[#56381e] border-stone-300 -mb-px pb-2.5'
+                            : 'bg-stone-200/70 text-stone-600 border-transparent hover:text-stone-900'
+                        }`}
+                      >
+                        <span>{label}</span>
+                        <span
+                          className={`text-xs px-1.5 py-0.5 rounded-[2px] ${
+                            ready
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-amber-100 text-amber-800'
+                          }`}
+                        >
+                          {ready ? 'Đủ' : 'Thiếu'}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="p-4 sm:p-5 space-y-4 bg-white">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label className="block text-[15px] font-semibold text-stone-700 mb-1">
+                        Vai trò ({memberFormLang.toUpperCase()}) *
+                      </label>
+                      <input
+                        type="text"
+                        value={memberFormState.role[memberFormLang]}
+                        onChange={(e) =>
+                          setMemberFormState((prev) => ({
+                            ...prev,
+                            role: { ...prev.role, [memberFormLang]: e.target.value },
+                          }))
+                        }
+                        placeholder="VD: Sáng tạo Nội dung (Content)"
+                        className="w-full px-3 py-2 text-[15px] border border-stone-300 rounded-[3px]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[15px] font-semibold text-stone-700 mb-1">
+                        Đơn vị / Trường học ({memberFormLang.toUpperCase()}) *
+                      </label>
+                      <input
+                        type="text"
+                        value={memberFormState.affiliation[memberFormLang]}
+                        onChange={(e) =>
+                          setMemberFormState((prev) => ({
+                            ...prev,
+                            affiliation: {
+                              ...prev.affiliation,
+                              [memberFormLang]: e.target.value,
+                            },
+                          }))
+                        }
+                        placeholder="VD: Đại học Kobe"
+                        className="w-full px-3 py-2 text-[15px] border border-stone-300 rounded-[3px]"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[15px] font-semibold text-stone-700 mb-1">
+                      Năm học / Tình trạng ({memberFormLang.toUpperCase()}) *
+                    </label>
+                    <input
+                      type="text"
+                      value={memberFormState.yearOrStatus[memberFormLang]}
+                      onChange={(e) =>
+                        setMemberFormState((prev) => ({
+                          ...prev,
+                          yearOrStatus: {
+                            ...prev.yearOrStatus,
+                            [memberFormLang]: e.target.value,
+                          },
+                        }))
+                      }
+                      placeholder="VD: Sinh viên Năm 2 / Đã đi làm"
+                      className="w-full px-3 py-2 text-[15px] border border-stone-300 rounded-[3px]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[15px] font-semibold text-stone-700 mb-1">
+                      Giới thiệu ngắn ({memberFormLang.toUpperCase()}) *
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={memberFormState.bio[memberFormLang]}
+                      onChange={(e) =>
+                        setMemberFormState((prev) => ({
+                          ...prev,
+                          bio: { ...prev.bio, [memberFormLang]: e.target.value },
+                        }))
+                      }
+                      placeholder="Đóng góp, thế mạnh hoặc lời nhắn..."
+                      className="w-full px-3 py-2 text-[15px] border border-stone-300 rounded-[3px]"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Submit Footer */}
+              <div className="pt-4 border-t border-stone-200 flex flex-wrap items-center justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setMemberEditorOpen(false)}
+                  className="px-5 py-2.5 text-[15px] font-medium text-stone-700 border border-stone-300 rounded-[3px] cursor-pointer"
+                >
+                  Huỷ
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingMember}
+                  className="px-6 py-2.5 text-[15px] font-semibold text-white bg-[#56381e] hover:bg-[#c45b08] rounded-[3px] transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  {savingMember
+                    ? 'Đang lưu...'
+                    : isNewMember
+                      ? 'Thêm thành viên'
                       : 'Lưu thay đổi'}
                 </button>
               </div>

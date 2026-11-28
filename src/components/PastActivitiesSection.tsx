@@ -17,10 +17,12 @@ export function PastActivitiesSection({
   const copy = UI_COPY[language];
   const completed = activities.filter((item) => item.status === 'completed');
 
+  if (completed.length === 0) return null;
+
   return (
     <section
       id="past-activities"
-      className="bg-[#f7f4ee] border-y border-stone-200 py-14 sm:py-18"
+      className="bg-grid-cream border-y border-stone-200 py-14 sm:py-18"
     >
       <div className="max-w-[1180px] mx-auto px-4 sm:px-6">
         {/* Section Heading */}
@@ -29,19 +31,17 @@ export function PastActivitiesSection({
             <p className="text-[15px] uppercase tracking-widest text-[#785c34] font-semibold">
               {copy.sections.completedLabel}
             </p>
-            <h2 className="font-serif text-2xl sm:text-3xl lg:text-[36px] font-semibold text-stone-900 mt-1.5 text-balance">
+            <h2 className="font-sans text-[24px] font-bold leading-[1.4] text-stone-900 mt-1.5 text-balance">
               {copy.sections.pastTitle}
             </h2>
-            <p className="text-[15px] sm:text-base text-stone-600 mt-2.5 leading-relaxed">
+            <p className="font-sans text-[16px] font-normal leading-[1.8] text-stone-600 mt-2.5">
               {copy.sections.pastSubtitle}
             </p>
           </div>
           <div className="text-[15px] text-stone-500 tabular-nums shrink-0">
             {language === 'ja'
               ? '神戸ベトナム人協会 · 関西'
-              : language === 'en'
-                ? 'Vietnamese Association in Kobe · Kansai'
-                : 'Hội Người Việt Kobe · Kansai, Nhật Bản'}
+              : 'Hội Người Việt Kobe · Kansai, Nhật Bản'}
           </div>
         </div>
 
@@ -78,13 +78,8 @@ export function PastActivitiesSection({
               {/* Editorial Content Half */}
               <div className="p-5 sm:p-6 flex flex-col justify-between flex-1 min-w-0">
                 <div>
-                  {/* Refined Editorial Category Eyebrow */}
-                  <div className="text-[15px] uppercase tracking-[0.12em] font-semibold text-[#785c34]">
-                    {item.categoryLabel[language]}
-                  </div>
-
-                  {/* Date & Venue Metadata (+3px) */}
-                  <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-stone-500 tabular-nums">
+                  {/* Date & Venue Metadata */}
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-stone-500 tabular-nums">
                     <span>{item.displayDate}</span>
                     <span aria-hidden="true">·</span>
                     <span className="inline-flex items-center gap-1">
@@ -93,7 +88,7 @@ export function PastActivitiesSection({
                     </span>
                   </div>
 
-                  <h3 className="mt-2.5 font-serif text-xl sm:text-[22px] font-semibold text-stone-900 leading-snug text-balance">
+                  <h3 className="mt-2.5 font-sans text-[17.6px] font-bold leading-[1.4] text-stone-900 text-balance">
                     <button
                       type="button"
                       onClick={() => onSelectActivity(item)}
@@ -103,7 +98,7 @@ export function PastActivitiesSection({
                     </button>
                   </h3>
 
-                  <p className="mt-2.5 text-[15px] sm:text-base text-stone-600 leading-relaxed line-clamp-3">
+                  <p className="mt-2.5 font-sans text-[16px] font-normal leading-[1.8] text-stone-600 line-clamp-3">
                     {item.summary[language]}
                   </p>
                 </div>

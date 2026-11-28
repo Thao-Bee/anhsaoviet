@@ -11,12 +11,10 @@ interface EventCalendarSidebarProps {
   onOpenRegisterForEvent: (eventTitle: string) => void;
 }
 
-const AVAILABLE_MONTHS = [
-  { year: 2026, month: 10 },
-  { year: 2026, month: 11 },
-  { year: 2026, month: 12 },
-  { year: 2027, month: 1 },
-];
+interface MonthKey {
+  year: number;
+  month: number;
+}
 
 export function EventCalendarSidebar({
   language,
@@ -25,11 +23,41 @@ export function EventCalendarSidebar({
   onSelectActivity,
   onOpenRegisterForEvent,
 }: EventCalendarSidebarProps) {
-  const [monthIdx, setMonthIdx] = useState(1);
-  const [selectedDay, setSelectedDay] = useState<number | null>(21);
+  const [activeMonth, setActiveMonth] = useState<MonthKey>(() => {
+    const now = new Date();
+    return { year: now.getFullYear(), month: now.getMonth() + 1 };
+  });
+  const [selectedDay, setSelectedDay] = useState<number | null>(null);
 
   const copy = UI_COPY[language];
-  const { year, month } = AVAILABLE_MONTHS[monthIdx];
+  const { year, month } = activeMonth;
+
+  const availableMonths = useMemo<MonthKey[]>(() => {
+    const map = new Map<string, MonthKey>();
+    const addKey = (y: number, m: number) => {
+      const normDate = new Date(y, m - 1, 1);
+      const ny = normDate.getFullYear();
+      const nm = normDate.getMonth() + 1;
+      map.set(`${ny}-${String(nm).padStart(2, '0')}`, { year: ny, month: nm });
+    };
+
+    const now = new Date();
+    for (let offset = -1; offset <= 4; offset++) {
+      addKey(now.getFullYear(), now.getMonth() + 1 + offset);
+    }
+    addKey(activeMonth.year, activeMonth.month);
+    for (const item of scheduleItems) {
+      addKey(item.year, item.month);
+    }
+
+    return Array.from(map.entries())
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([, v]) => v);
+  }, [activeMonth.month, activeMonth.year, scheduleItems]);
+
+  const monthIdx = availableMonths.findIndex(
+    (m) => m.year === year && m.month === month
+  );
 
   const calendarCells = useMemo(() => {
     const firstDayJS = new Date(year, month - 1, 1).getDay();
@@ -75,9 +103,14 @@ export function EventCalendarSidebar({
     onOpenRegisterForEvent(item.title[language]);
   };
 
+  const emptyFeedText =
+    language === 'ja'
+      ? '今後の予定はありません。'
+      : 'Chưa có sự kiện sắp tới.';
+
   return (
     <aside className="flex flex-col gap-0 border border-stone-200 shadow-sm bg-white">
-      {/* Top Half: Museum-Style Split Calendar */}
+      {/* Top Half: Split Calendar */}
       <div className="grid grid-cols-12">
         {/* Left Taupe-Brown Month/Year Strip */}
         <div className="col-span-4 bg-[#57493c] text-white p-3.5 flex flex-col items-center justify-between text-center">
@@ -88,10 +121,12 @@ export function EventCalendarSidebar({
             <div className="mt-1 flex items-center justify-between gap-1">
               <button
                 type="button"
-                disabled={monthIdx === 0}
+                disabled={monthIdx <= 0}
                 onClick={() => {
-                  setMonthIdx((i) => Math.max(0, i - 1));
-                  setSelectedDay(null);
+                  if (monthIdx > 0) {
+                    setActiveMonth(availableMonths[monthIdx - 1]);
+                    setSelectedDay(null);
+                  }
                 }}
                 aria-label="Previous month"
                 className="w-7 h-7 flex items-center justify-center rounded text-stone-200 hover:bg-white/10 hover:text-[#f59e0b] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed transition-colors"
@@ -103,12 +138,12 @@ export function EventCalendarSidebar({
               </span>
               <button
                 type="button"
-                disabled={monthIdx === AVAILABLE_MONTHS.length - 1}
+                disabled={monthIdx === -1 || monthIdx >= availableMonths.length - 1}
                 onClick={() => {
-                  setMonthIdx((i) =>
-                    Math.min(AVAILABLE_MONTHS.length - 1, i + 1)
-                  );
-                  setSelectedDay(null);
+                  if (monthIdx >= 0 && monthIdx < availableMonths.length - 1) {
+                    setActiveMonth(availableMonths[monthIdx + 1]);
+                    setSelectedDay(null);
+                  }
                 }}
                 aria-label="Next month"
                 className="w-7 h-7 flex items-center justify-center rounded text-stone-200 hover:bg-white/10 hover:text-[#f59e0b] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed transition-colors"
@@ -185,7 +220,7 @@ export function EventCalendarSidebar({
         </div>
       </div>
 
-      {/* Interactive Selected Date Info Strip (+3px) */}
+      {/* Interactive Selected Date Info Strip */}
       {selectedDay !== null && (
         <div className="bg-[#f7f4ee] border-t border-stone-200 px-4 py-3 text-[15px]">
           <div className="font-semibold text-stone-800 tabular-nums">
@@ -223,15 +258,15 @@ export function EventCalendarSidebar({
         </div>
       )}
 
-      {/* Bottom Half: Textured Dark Umber Upcoming Events Feed (+3px) */}
+      {/* Bottom Half: Dark Umber Upcoming Events Feed */}
       <div className="bg-[#483a2c] text-stone-100 p-4 sm:p-5 flex-1 flex flex-col justify-between">
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/15">
-            <h3 className="font-serif text-lg sm:text-xl font-semibold tracking-wide text-white">
+            <h3 className="font-sans text-[17.6px] font-bold leading-[1.4] tracking-wide text-white">
               {copy.calendar.upcomingFeedTitle}
             </h3>
 
-            {/* 3-Item Color Bar Legend (+3px) */}
+            {/* Legend */}
             <div className="flex flex-wrap items-center gap-3 text-[15px] text-stone-200">
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-1.5 h-3.5 bg-stone-300 inline-block" aria-hidden="true" />
@@ -248,34 +283,38 @@ export function EventCalendarSidebar({
             </div>
           </div>
 
-          <ul className="mt-4 space-y-4">
-            {upcomingFeedItems.map((item) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  onClick={() => handleItemClick(item)}
-                  className="w-full text-left group flex items-start gap-2.5 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#e07000] rounded"
-                >
-                  <span
-                    className="w-1.5 h-4 mt-1.5 shrink-0 bg-emerald-500"
-                    aria-hidden="true"
-                  />
-                  <div className="text-[15px] sm:text-base leading-relaxed transition-all duration-150 group-hover:scale-[1.02] origin-left">
-                    <span className="font-semibold text-amber-200 tabular-nums mr-1.5">
-                      [{String(item.dayNumber).padStart(2, '0')}/
-                      {String(item.month).padStart(2, '0')}]
-                    </span>
-                    <span className="text-stone-100 group-hover:text-[#f59e0b] group-hover:underline underline-offset-2 transition-colors">
-                      {item.title[language]}
-                    </span>
-                    <span className="block text-[15px] text-stone-300/90 mt-0.5">
-                      {item.venue[language]} · {item.timeRange}
-                    </span>
-                  </div>
-                </button>
-              </li>
-            ))}
-          </ul>
+          {upcomingFeedItems.length === 0 ? (
+            <p className="mt-4 text-[15px] text-stone-300">{emptyFeedText}</p>
+          ) : (
+            <ul className="mt-4 space-y-4">
+              {upcomingFeedItems.map((item) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => handleItemClick(item)}
+                    className="w-full text-left group flex items-start gap-2.5 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#e07000] rounded"
+                  >
+                    <span
+                      className="w-1.5 h-4 mt-1.5 shrink-0 bg-emerald-500"
+                      aria-hidden="true"
+                    />
+                    <div className="text-[15px] sm:text-base leading-relaxed transition-all duration-150 group-hover:scale-[1.02] origin-left">
+                      <span className="font-semibold text-amber-200 tabular-nums mr-1.5">
+                        [{String(item.dayNumber).padStart(2, '0')}/
+                        {String(item.month).padStart(2, '0')}]
+                      </span>
+                      <span className="text-stone-100 group-hover:text-[#f59e0b] group-hover:underline underline-offset-2 transition-colors">
+                        {item.title[language]}
+                      </span>
+                      <span className="block text-[15px] text-stone-300/90 mt-0.5">
+                        {item.venue[language]} · {item.timeRange}
+                      </span>
+                    </div>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
     </aside>

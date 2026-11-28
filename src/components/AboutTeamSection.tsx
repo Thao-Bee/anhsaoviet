@@ -18,14 +18,12 @@ export function AboutTeamSection({
   const signatureMark =
     language === 'vi'
       ? 'Thành lập 24/11 (Ngày Văn hóa Việt Nam) · Trực thuộc Hội Người Việt Kobe'
-      : language === 'ja'
-        ? '11月24日（ベトナム文化の日）設立 · 神戸ベトナム人協会所属'
-        : 'Founded Nov 24 (Vietnam Culture Day) · Affiliated with Vietnamese Association in Kobe';
+      : '11月24日（ベトナム文化の日）設立 · 神戸ベトナム人協会所属';
 
   return (
     <section
       id="about-team"
-      className="bg-[#f8f5ef] border-t border-stone-200 py-16 sm:py-24"
+      className="bg-grid-cream border-t border-stone-200 py-16 sm:py-24"
     >
       <div className="max-w-[1120px] mx-auto px-4 sm:px-6">
         {/* Centered Distilled Typographic Manifesto */}
@@ -58,10 +56,10 @@ export function AboutTeamSection({
               <div className="font-serif italic text-lg text-[#8f7546] group-hover:text-[#e07000] transition-colors tabular-nums">
                 {div.index}
               </div>
-              <h3 className="mt-1.5 font-serif text-xl sm:text-[22px] font-semibold text-stone-900 group-hover:text-[#e07000] group-hover:scale-[1.03] origin-left transition-all duration-150">
+              <h3 className="mt-1.5 font-sans text-[17.6px] font-bold leading-[1.4] text-stone-900 group-hover:text-[#e07000] group-hover:scale-[1.03] origin-left transition-all duration-150">
                 {div.title[language]}
               </h3>
-              <p className="mt-2.5 text-[15px] sm:text-base text-stone-600 leading-relaxed">
+              <p className="mt-2.5 font-sans text-[16px] font-normal leading-[1.8] text-stone-600">
                 {div.description[language]}
               </p>
             </div>

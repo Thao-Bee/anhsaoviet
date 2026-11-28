@@ -57,11 +57,11 @@ service cloud.firestore {
 
     function isLocalizedText(mapVal, maxLen) {
       return mapVal is map
-        && mapVal.keys().hasAll(['vi', 'ja', 'en'])
+        && mapVal.keys().hasAll(['vi', 'ja'])
         && mapVal.keys().hasOnly(['vi', 'ja', 'en'])
         && mapVal.vi is string && mapVal.vi.size() >= 1 && mapVal.vi.size() <= maxLen
         && mapVal.ja is string && mapVal.ja.size() >= 1 && mapVal.ja.size() <= maxLen
-        && mapVal.en is string && mapVal.en.size() >= 1 && mapVal.en.size() <= maxLen;
+        && (!('en' in mapVal) || (mapVal.en is string && mapVal.en.size() >= 1 && mapVal.en.size() <= maxLen));
     }
 
     function isParagraphArray(arr) {
@@ -75,11 +75,11 @@ service cloud.firestore {
 
     function isValidBodyParagraphs(body) {
       return body is map
-        && body.keys().hasAll(['vi', 'ja', 'en'])
+        && body.keys().hasAll(['vi', 'ja'])
         && body.keys().hasOnly(['vi', 'ja', 'en'])
         && isParagraphArray(body.vi)
         && isParagraphArray(body.ja)
-        && isParagraphArray(body.en);
+        && (!('en' in body) || isParagraphArray(body.en));
     }
 
     function isValidGalleryList(gallery) {
@@ -106,7 +106,7 @@ service cloud.firestore {
 
     function isValidCulturalPost(data, postId) {
       return data.keys().hasAll([
-          'id', 'slug', 'category', 'categoryLabel', 'status', 'dateISO',
+          'id', 'slug', 'status', 'dateISO',
           'displayDate', 'location', 'title', 'subtitle', 'summary',
           'bodyParagraphs', 'coverImage', 'gallery', 'metrics', 'featured',
           'published', 'createdByUid', 'createdAt', 'updatedAt'
@@ -119,8 +119,8 @@ service cloud.firestore {
         ])
         && data.id is string && data.id == postId && isValidId(data.id)
         && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 140 && data.slug.matches('^[a-z0-9\\-]+$')
-        && data.category in ['performance', 'exhibition', 'workshop', 'community']
-        && isLocalizedText(data.categoryLabel, 80)
+        && (!('category' in data) || data.category in ['performance', 'exhibition', 'workshop', 'community'])
+        && (!('categoryLabel' in data) || isLocalizedText(data.categoryLabel, 80))
         && data.status in ['completed', 'upcoming']
         && data.dateISO is string && data.dateISO.size() == 10 && data.dateISO.matches('^\\d{4}-\\d{2}-\\d{2}$')
         && data.displayDate is string && data.displayDate.size() >= 4 && data.displayDate.size() <= 24
@@ -155,6 +155,36 @@ service cloud.firestore {
         && data.addedByEmail.size() >= 5
         && data.addedByEmail.size() <= 180
         && data.addedAt is timestamp;
+    }
+
+    function isValidTeamMember(data, memberId) {
+      return data.keys().hasAll([
+          'id', 'order', 'name', 'furigana', 'role', 'department',
+          'affiliation', 'yearOrStatus', 'gender', 'avatar', 'avatarPosition',
+          'bio', 'highlight', 'published', 'createdByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'order', 'name', 'furigana', 'role', 'department',
+          'affiliation', 'yearOrStatus', 'gender', 'avatar', 'avatarPosition',
+          'bio', 'highlight', 'published', 'createdByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == memberId && isValidId(data.id)
+        && data.order is number && data.order >= 0 && data.order <= 1000
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.furigana is string && data.furigana.size() >= 1 && data.furigana.size() <= 160
+        && isLocalizedText(data.role, 120)
+        && data.department in ['leadership_hr', 'content', 'event_finance', 'tech_logistics']
+        && isLocalizedText(data.affiliation, 120)
+        && isLocalizedText(data.yearOrStatus, 80)
+        && data.gender in ['male', 'female']
+        && data.avatar is string && data.avatar.size() >= 1 && data.avatar.size() <= 350000
+        && data.avatarPosition in ['object-top', 'object-center', 'object-bottom']
+        && isLocalizedText(data.bio, 600)
+        && data.highlight is bool
+        && data.published is bool
+        && data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
     }
 
     // -------------------------------------------------------------------------
@@ -227,6 +257,38 @@ service cloud.firestore {
         && isAdmin();
 
       allow delete: if isVerifiedUser() && isValidId(adminKey) && isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // Team Members Roster (/members/{memberId})
+    // -------------------------------------------------------------------------
+    match /members/{memberId} {
+      allow get: if isValidId(memberId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true;
+
+      allow create: if isVerifiedUser()
+        && isValidId(memberId)
+        && isValidTeamMember(incoming(), memberId)
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isVerifiedUser()
+        && isValidId(memberId)
+        && isValidTeamMember(incoming(), memberId)
+        && incoming().id == existing().id
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'order', 'name', 'furigana', 'role', 'department',
+          'affiliation', 'yearOrStatus', 'gender', 'avatar', 'avatarPosition',
+          'bio', 'highlight', 'published', 'updatedAt'
+        ])
+        && isAdmin();
+
+      allow delete: if isVerifiedUser() && isValidId(memberId) && isAdmin();
     }
   }
 }

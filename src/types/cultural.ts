@@ -1,18 +1,10 @@
-export type Language = 'vi' | 'ja' | 'en';
-
-export type ActivityCategory =
-  | 'all'
-  | 'performance'
-  | 'exhibition'
-  | 'workshop'
-  | 'community';
+export type Language = 'vi' | 'ja';
 
 export type EventMarkerType = 'upcoming' | 'past' | 'rehearsal';
 
 export interface LocalizedText {
   vi: string;
   ja: string;
-  en: string;
 }
 
 export interface GalleryPhoto {
@@ -23,8 +15,6 @@ export interface GalleryPhoto {
 export interface CulturalActivity {
   id: string;
   slug: string;
-  category: Exclude<ActivityCategory, 'all'>;
-  categoryLabel: LocalizedText;
   status: 'completed' | 'upcoming';
   dateISO: string; // YYYY-MM-DD
   displayDate: string;
@@ -35,7 +25,6 @@ export interface CulturalActivity {
   bodyParagraphs: {
     vi: string[];
     ja: string[];
-    en: string[];
   };
   coverImage: string;
   gallery: GalleryPhoto[];
@@ -46,7 +35,6 @@ export interface CulturalActivity {
   };
   featured?: boolean;
   published?: boolean;
-  source?: 'cloud' | 'seed';
 }
 
 export interface CalendarScheduleItem {
@@ -94,5 +82,6 @@ export interface TeamMember {
   avatarPosition?: string;
   bio: LocalizedText;
   highlight?: boolean;
+  published?: boolean;
 }
 

@@ -92,7 +92,7 @@ export function FeaturedCarousel({
         <button
           type="button"
           onClick={() => onSelectActivity(activeSlide)}
-          className="text-left text-[15px] sm:text-[17px] font-medium text-stone-100 truncate cursor-pointer hover-pumpkin-item origin-left"
+          className="text-left font-sans text-[17.6px] font-bold leading-[1.4] text-stone-100 truncate cursor-pointer hover-pumpkin-item origin-left"
         >
           {activeSlide.title[language]}
         </button>

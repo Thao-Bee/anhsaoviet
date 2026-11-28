@@ -2,7 +2,7 @@
 
 @theme {
   --font-serif: "Playfair Display", "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Meiryo", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 @layer base {
@@ -10,6 +10,8 @@
     scroll-behavior: smooth;
     font-family: var(--font-sans);
     font-size: 16px;
+    font-weight: 400;
+    line-height: 1.8;
   }
 
   html:lang(ja) {
@@ -87,3 +89,29 @@
   outline-color: #e07000;
   box-shadow: 0 0 0 2px #e07000;
 }
+
+/* Subtle architectural square grid backgrounds across all pages */
+.bg-grid-light {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(to right, rgba(143, 117, 70, 0.085) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(143, 117, 70, 0.085) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.bg-grid-cream {
+  background-color: #f8f5ef;
+  background-image:
+    linear-gradient(to right, rgba(143, 117, 70, 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(143, 117, 70, 0.1) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.bg-grid-dark {
+  background-color: #2c251f;
+  background-image:
+    linear-gradient(to right, rgba(255, 248, 235, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 248, 235, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+

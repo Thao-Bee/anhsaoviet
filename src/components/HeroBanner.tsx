@@ -61,7 +61,6 @@ export function HeroBanner({
   const languageOptions: { code: Language; label: string }[] = [
     { code: 'vi', label: 'Tiếng Việt' },
     { code: 'ja', label: '日本語' },
-    { code: 'en', label: 'English' },
   ];
 
   let globalIdx = 0;
@@ -132,9 +131,7 @@ export function HeroBanner({
                     <p className="py-4 text-center text-[15px] text-stone-500">
                       {language === 'vi'
                         ? 'Không tìm thấy kết quả phù hợp.'
-                        : language === 'ja'
-                          ? '該当する記事が見つかりませんでした。'
-                          : 'No matching articles found.'}
+                        : '該当する記事が見つかりませんでした。'}
                     </p>
                   ) : (
                     searchResults.map((item) => (
@@ -251,9 +248,14 @@ export function HeroBanner({
             ))}
           </div>
 
-          <p className="mt-8 sm:mt-9 max-w-2xl text-base sm:text-lg lg:text-xl font-medium text-stone-100 tracking-wide drop-shadow-sm text-balance">
-            {copy.hero.subheadline}
-          </p>
+          <div className="mt-8 sm:mt-9 max-w-3xl text-center space-y-1 drop-shadow-sm">
+            <p className="text-base sm:text-lg lg:text-xl font-medium text-stone-100 tracking-wide">
+              {copy.hero.subheadlineLine1}
+            </p>
+            <p className="text-base sm:text-lg lg:text-xl font-medium text-stone-100 tracking-wide">
+              {copy.hero.subheadlineLine2}
+            </p>
+          </div>
         </div>
 
         {/* Signature Sweeping Curved Arch Bottom Edge */}
@@ -263,8 +265,24 @@ export function HeroBanner({
           aria-hidden="true"
           className="absolute bottom-0 left-0 w-full h-12 sm:h-16 lg:h-[76px] pointer-events-none z-20"
         >
+          <defs>
+            <pattern
+              id="heroArchGrid"
+              width="48"
+              height="48"
+              patternUnits="userSpaceOnUse"
+            >
+              <path
+                d="M 48 0 L 0 0 0 48"
+                fill="none"
+                stroke="rgba(143, 117, 70, 0.085)"
+                strokeWidth="1"
+              />
+            </pattern>
+          </defs>
           <path d="M0,0 Q720,94 1440,0 L1440,96 L0,96 Z" fill="#806944" />
           <path d="M0,12 Q720,100 1440,12 L1440,96 L0,96 Z" fill="#ffffff" />
+          <path d="M0,12 Q720,100 1440,12 L1440,96 L0,96 Z" fill="url(#heroArchGrid)" />
         </svg>
       </div>
     </section>

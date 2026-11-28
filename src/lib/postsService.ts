@@ -10,7 +10,6 @@ import {
   setDoc,
   updateDoc,
   where,
-  writeBatch,
 } from 'firebase/firestore';
 import type {
   AdminAllowlistEntry,
@@ -70,8 +69,7 @@ function clampStr(val: string, maxLen: number, fallback = '—'): string {
 function sanitizeLocalized(loc: LocalizedText, maxLen: number): LocalizedText {
   const vi = clampStr(loc.vi, maxLen);
   const ja = clampStr(loc.ja, maxLen, vi);
-  const en = clampStr(loc.en, maxLen, vi);
-  return { vi, ja, en };
+  return { vi, ja };
 }
 
 function sanitizeParagraphs(arr: string[], fallbackText: string): string[] {
@@ -92,7 +90,6 @@ function sanitizeGallery(gallery: GalleryPhoto[], coverImage: string): GalleryPh
         {
           vi: item.caption?.vi || `Hình ${idx + 1}`,
           ja: item.caption?.ja || `図 ${idx + 1}`,
-          en: item.caption?.en || `Photo ${idx + 1}`,
         },
         400
       ),
@@ -103,9 +100,8 @@ function sanitizeGallery(gallery: GalleryPhoto[], coverImage: string): GalleryPh
       {
         src: coverImage,
         caption: {
-          vi: 'Hình ảnh hoạt động Đội Văn hóa Ánh Sao Việt.',
-          ja: 'アッシュ・サオ・ベト文化チームの活動写真。',
-          en: 'Anh Sao Viet Cultural Team activity photograph.',
+          vi: 'Hình ảnh hoạt động',
+          ja: '活動写真',
         },
       },
     ];
@@ -130,8 +126,6 @@ export function subscribeToPublishedPosts(
         return {
           id: docSnap.id,
           slug: String(d.slug || docSnap.id),
-          category: d.category,
-          categoryLabel: d.categoryLabel,
           status: d.status,
           dateISO: String(d.dateISO || '2026-11-24'),
           displayDate: String(d.displayDate || '24/11/2026'),
@@ -145,7 +139,6 @@ export function subscribeToPublishedPosts(
           metrics: d.metrics,
           featured: Boolean(d.featured),
           published: Boolean(d.published),
-          source: 'cloud',
         } as CulturalActivity;
       });
 
@@ -165,7 +158,7 @@ export function subscribeToPublishedPosts(
 }
 
 export async function saveCulturalPost(
-  input: Omit<CulturalActivity, 'source'>,
+  input: CulturalActivity,
   currentUserUid: string,
   isNew: boolean
 ): Promise<string> {
@@ -178,9 +171,7 @@ export async function saveCulturalPost(
   const safeSummary = sanitizeLocalized(input.summary, 600);
 
   const basePayload = {
-    slug: slugifyAscii(input.slug || input.title.en || input.title.vi),
-    category: input.category,
-    categoryLabel: sanitizeLocalized(input.categoryLabel, 80),
+    slug: slugifyAscii(input.slug || input.title.vi),
     status: input.status,
     dateISO: /^\d{4}-\d{2}-\d{2}$/.test(input.dateISO) ? input.dateISO : '2026-11-24',
     displayDate: clampStr(
@@ -194,7 +185,6 @@ export async function saveCulturalPost(
     bodyParagraphs: {
       vi: sanitizeParagraphs(input.bodyParagraphs.vi, safeSummary.vi),
       ja: sanitizeParagraphs(input.bodyParagraphs.ja, safeSummary.ja),
-      en: sanitizeParagraphs(input.bodyParagraphs.en, safeSummary.en),
     },
     coverImage: safeCover,
     gallery: safeGallery,
@@ -207,11 +197,10 @@ export async function saveCulturalPost(
     published: true,
   };
 
-  // Guard total JSON byte size to stay cleanly below Firestore 1MB document limit
   const approxBytes = new TextEncoder().encode(JSON.stringify(basePayload)).length;
   if (approxBytes > 900_000) {
     throw new Error(
-      'Tổng dung lượng bài viết và bộ ảnh vượt mức 900KB. Vui lòng giảm bớt số lượng ảnh tải lên hoặc dùng URL ảnh.'
+      'Dung lượng bài viết vượt giới hạn 900KB. Vui lòng giảm số lượng ảnh hoặc dùng URL.'
     );
   }
 
@@ -263,63 +252,6 @@ export async function deleteCulturalPost(postId: string): Promise<void> {
     await deleteDoc(doc(db, POSTS_COLLECTION, postId));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
-  }
-}
-
-export async function seedInitialPostsToCloud(
-  seedActivities: CulturalActivity[],
-  currentUserUid: string
-): Promise<number> {
-  try {
-    const existingSnap = await getDocs(
-      query(collection(db, POSTS_COLLECTION), where('published', '==', true))
-    );
-    const existingIds = new Set(existingSnap.docs.map((d) => d.id));
-    const missing = seedActivities.filter((a) => !existingIds.has(a.id));
-
-    if (missing.length === 0) return 0;
-
-    const batch = writeBatch(db);
-    for (const item of missing) {
-      const postId = sanitizePostId(item.id);
-      const safeCover = clampStr(item.coverImage, 350000);
-      const ref = doc(db, POSTS_COLLECTION, postId);
-      batch.set(ref, {
-        id: postId,
-        slug: slugifyAscii(item.slug || postId),
-        category: item.category,
-        categoryLabel: sanitizeLocalized(item.categoryLabel, 80),
-        status: item.status,
-        dateISO: item.dateISO,
-        displayDate: clampStr(item.displayDate, 24),
-        location: sanitizeLocalized(item.location, 180),
-        title: sanitizeLocalized(item.title, 240),
-        subtitle: sanitizeLocalized(item.subtitle, 360),
-        summary: sanitizeLocalized(item.summary, 600),
-        bodyParagraphs: {
-          vi: sanitizeParagraphs(item.bodyParagraphs.vi, item.summary.vi),
-          ja: sanitizeParagraphs(item.bodyParagraphs.ja, item.summary.ja),
-          en: sanitizeParagraphs(item.bodyParagraphs.en, item.summary.en),
-        },
-        coverImage: safeCover,
-        gallery: sanitizeGallery(item.gallery, safeCover),
-        metrics: {
-          participants: clampStr(item.metrics.participants, 60, '50+'),
-          volunteers: clampStr(item.metrics.volunteers, 40, '13'),
-          format: sanitizeLocalized(item.metrics.format, 120),
-        },
-        featured: Boolean(item.featured),
-        published: true,
-        createdByUid: currentUserUid,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    }
-
-    await batch.commit();
-    return missing.length;
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, POSTS_COLLECTION);
   }
 }
 

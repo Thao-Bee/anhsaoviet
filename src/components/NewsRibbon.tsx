@@ -38,7 +38,7 @@ export function NewsRibbon({
         <div
           className="relative z-30 bg-[#32302d] text-white px-6 sm:pl-7 sm:pr-9 py-3 sm:py-3.5 flex items-center justify-center shrink-0 sm:[clip-path:polygon(0_0,calc(100%-16px)_0,100%_50%,calc(100%-16px)_100%,0_100%)]"
         >
-          <span className="text-[15px] sm:text-base font-medium tracking-wider whitespace-nowrap">
+          <span className="font-sans text-[13px] font-bold leading-[1.4] tracking-wider whitespace-nowrap">
             {copy.ribbon.label}
           </span>
         </div>
@@ -50,7 +50,7 @@ export function NewsRibbon({
           <button
             type="button"
             onClick={() => onSelectActivity(current)}
-            className="text-left text-[15px] sm:text-base text-stone-900 underline underline-offset-4 decoration-stone-400 hover:decoration-[#e07000] truncate cursor-pointer hover-pumpkin-item origin-left"
+            className="text-left font-sans text-[16px] font-normal leading-[1.8] text-stone-900 underline underline-offset-4 decoration-stone-400 hover:decoration-[#e07000] truncate cursor-pointer hover-pumpkin-item origin-left"
             title={current.title[language]}
           >
             <span className="font-semibold tabular-nums mr-1.5">
@@ -87,7 +87,7 @@ export function NewsRibbon({
         <button
           type="button"
           onClick={onViewAllNews}
-          className="relative z-10 bg-[#522e16] hover:bg-[#c45b08] text-white px-6 sm:pl-9 sm:pr-7 py-3 sm:py-3.5 sm:-ml-[16px] flex items-center justify-center text-[15px] sm:text-base font-medium tracking-wider transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+          className="relative z-10 bg-[#522e16] hover:bg-[#c45b08] text-white px-6 sm:pl-9 sm:pr-7 py-3 sm:py-3.5 sm:-ml-[16px] flex items-center justify-center font-sans text-[13px] font-bold leading-[1.4] tracking-wider transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
         >
           {copy.ribbon.allNews}
         </button>

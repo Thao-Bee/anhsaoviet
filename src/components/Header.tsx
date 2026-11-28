@@ -31,29 +31,10 @@ export function Header({
     isActive?: boolean;
   }[] = [
     {
-      id: 'home',
-      label: copy.nav.home,
-      type: 'section',
-      target: 'top',
-      isActive: activePage === 'home',
-    },
-    {
       id: 'news',
       label: copy.nav.news,
       type: 'section',
       target: 'featured-showcase',
-    },
-    {
-      id: 'past',
-      label: copy.nav.pastActivities,
-      type: 'section',
-      target: 'past-activities',
-    },
-    {
-      id: 'upcoming',
-      label: copy.nav.upcomingEvents,
-      type: 'section',
-      target: 'upcoming-events',
     },
     {
       id: 'about',
@@ -106,9 +87,9 @@ export function Header({
               type="button"
               onClick={() => handleNavClick(item)}
               aria-current={item.isActive ? 'page' : undefined}
-              className={`relative h-full flex items-center px-5 text-base font-medium border-l border-stone-200 whitespace-nowrap shrink-0 hover-pumpkin-item cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#e07000] ${
+              className={`relative h-full flex items-center px-5 font-sans text-[13px] font-bold leading-[1.4] border-l border-stone-200 whitespace-nowrap shrink-0 hover-pumpkin-item cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#e07000] ${
                 item.isActive
-                  ? 'text-[#c45b08] bg-amber-50/40 font-semibold'
+                  ? 'text-[#c45b08] bg-amber-50/40'
                   : 'text-stone-800 hover:bg-amber-50/50'
               }`}
             >
@@ -169,8 +150,8 @@ export function Header({
                 type="button"
                 onClick={() => handleNavClick(item)}
                 aria-current={item.isActive ? 'page' : undefined}
-                className={`w-full text-left py-3 px-2 text-base font-medium hover-pumpkin-item origin-left cursor-pointer ${
-                  item.isActive ? 'text-[#c45b08] font-semibold' : 'text-stone-800'
+                className={`w-full text-left py-3 px-2 font-sans text-[13px] font-bold leading-[1.4] hover-pumpkin-item origin-left cursor-pointer ${
+                  item.isActive ? 'text-[#c45b08]' : 'text-stone-800'
                 }`}
               >
                 {item.label}
@@ -183,8 +164,8 @@ export function Header({
                 onNavigateAdmin();
               }}
               aria-current={activePage === 'admin' ? 'page' : undefined}
-              className={`w-full text-left py-3 px-2 text-base font-medium flex items-center gap-2 hover-pumpkin-item origin-left cursor-pointer ${
-                activePage === 'admin' ? 'text-[#c45b08] font-semibold' : 'text-stone-700'
+              className={`w-full text-left py-3 px-2 font-sans text-[13px] font-bold leading-[1.4] flex items-center gap-2 hover-pumpkin-item origin-left cursor-pointer ${
+                activePage === 'admin' ? 'text-[#c45b08]' : 'text-stone-700'
               }`}
             >
               <Lock className="w-4 h-4 shrink-0 text-[#8f7546]" aria-hidden="true" />

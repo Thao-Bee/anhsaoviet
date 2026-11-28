@@ -34,13 +34,11 @@ export function Footer({
   const orgLocation =
     language === 'ja'
       ? '神戸ベトナム人協会 所属 · 兵庫県神戸市'
-      : language === 'en'
-        ? 'Vietnamese Association in Kobe · Kobe, Hyogo'
-        : 'Hội Người Việt Kobe · Kobe, Hyogo';
+      : 'Hội Người Việt Kobe · Kobe, Hyogo';
 
   return (
     <>
-      <footer className="bg-[#2c251f] text-stone-300 border-t-4 border-[#806944]">
+      <footer className="bg-grid-dark text-stone-300 border-t-4 border-[#806944]">
         <div className="max-w-[1180px] mx-auto px-4 sm:px-6 py-11 sm:py-14">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
             <div className="md:col-span-5">
@@ -55,7 +53,7 @@ export function Footer({
                   {copy.brandName}
                 </div>
               </div>
-              <p className="mt-3.5 text-[15px] sm:text-base text-stone-300 leading-relaxed max-w-md">
+              <p className="mt-3.5 font-sans text-[16px] font-normal leading-[1.8] text-stone-300 max-w-md">
                 {copy.footer.mission}
               </p>
             </div>
@@ -64,7 +62,7 @@ export function Footer({
               <h3 className="text-[15px] uppercase tracking-widest text-stone-400 font-semibold">
                 {copy.footer.quickLinks}
               </h3>
-              <ul className="mt-3.5 space-y-2.5 text-[15px] sm:text-base">
+              <ul className="mt-3.5 space-y-2.5 font-sans text-[13px] font-bold leading-[1.4]">
                 <li>
                   <button
                     type="button"
@@ -72,24 +70,6 @@ export function Footer({
                     className="inline-block text-left hover-pumpkin-item origin-left cursor-pointer"
                   >
                     {copy.nav.news}
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => onNavigateHomeSection('past-activities')}
-                    className="inline-block text-left hover-pumpkin-item origin-left cursor-pointer"
-                  >
-                    {copy.nav.pastActivities}
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => onNavigateHomeSection('upcoming-events')}
-                    className="inline-block text-left hover-pumpkin-item origin-left cursor-pointer"
-                  >
-                    {copy.nav.upcomingEvents}
                   </button>
                 </li>
                 <li>

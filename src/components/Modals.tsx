@@ -59,7 +59,7 @@ export function ActivityDetailModal({
         {/* Top Modal Header (+3px) */}
         <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-stone-200 px-5 py-3.5 flex items-center justify-between gap-4">
           <div className="text-[15px] text-stone-600 uppercase tracking-wider truncate">
-            {activity.categoryLabel[language]} · {activity.displayDate}
+            {activity.displayDate} · {activity.location[language]}
           </div>
           <button
             type="button"
@@ -138,11 +138,11 @@ export function ActivityDetailModal({
           <div className="mt-6 pb-5 border-b border-stone-200">
             <h2
               id="activity-modal-title"
-              className="font-serif text-2xl sm:text-3xl font-semibold text-stone-900 leading-tight text-balance"
+              className="font-sans text-[24px] font-bold leading-[1.4] text-stone-900 text-balance"
             >
               {activity.title[language]}
             </h2>
-            <p className="mt-2.5 text-base sm:text-[17px] text-stone-600">
+            <p className="mt-2.5 font-sans text-[17.6px] font-bold leading-[1.4] text-stone-700">
               {activity.subtitle[language]}
             </p>
           </div>
@@ -184,7 +184,7 @@ export function ActivityDetailModal({
           </dl>
 
           {/* Body Narrative with Optimal Reading Measure & Drop Cap */}
-          <div className="mt-6 max-w-prose space-y-4 text-base sm:text-[17px] text-stone-800 leading-relaxed">
+          <div className="mt-6 max-w-prose space-y-4 font-sans text-[16px] font-normal leading-[1.8] text-stone-800">
             {activity.bodyParagraphs[language].map((para, idx) => (
               <p
                 key={idx}
@@ -254,7 +254,7 @@ export function EventRegistrationModal({
 }: EventRegistrationModalProps) {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
-  const [prefecture, setPrefecture] = useState('Tokyo');
+  const [prefecture, setPrefecture] = useState('');
   const [role, setRole] = useState<'visitor' | 'volunteer' | 'performer'>('visitor');
   const [note, setNote] = useState('');
   const [submitted, setSubmitted] = useState(false);
@@ -292,9 +292,7 @@ export function EventRegistrationModal({
       setErrorMsg(
         language === 'vi'
           ? 'Vui lòng nhập đầy đủ họ tên và địa chỉ email hợp lệ.'
-          : language === 'ja'
-            ? 'お名前と有効なメールアドレスをご入力ください。'
-            : 'Please provide your full name and a valid email address.'
+          : 'お名前と有効なメールアドレスをご入力ください。'
       );
       return;
     }
@@ -315,7 +313,7 @@ export function EventRegistrationModal({
         className="bg-white w-full max-w-lg max-h-[90vh] overflow-y-auto border border-stone-300 shadow-2xl"
       >
         <div className="bg-[#483a2c] text-white px-5 py-4 flex items-center justify-between gap-4">
-          <h2 id="register-modal-title" className="font-serif text-xl font-semibold">
+          <h2 id="register-modal-title" className="font-sans text-[17.6px] font-bold leading-[1.4]">
             {copy.modal.registerTitle}
           </h2>
           <button
@@ -332,15 +330,16 @@ export function EventRegistrationModal({
           {submitted ? (
             <div className="py-6 text-center">
               <CheckCircle2 className="w-12 h-12 text-emerald-700 mx-auto" aria-hidden="true" />
-              <h3 className="mt-3 font-serif text-2xl font-semibold text-stone-900">
+              <h3 className="mt-3 font-sans text-[24px] font-bold leading-[1.4] text-stone-900">
                 {copy.modal.successTitle}
               </h3>
-              <p className="mt-2 text-[15px] sm:text-base text-stone-600 leading-relaxed">
+              <p className="mt-2 font-sans text-[16px] font-normal leading-[1.8] text-stone-600">
                 {copy.modal.successBody}
               </p>
               {defaultEventTitle && (
                 <div className="mt-4 bg-[#f7f4ee] border border-stone-200 p-3 text-[15px] text-stone-700">
-                  {defaultEventTitle} · {fullName} ({prefecture})
+                  {defaultEventTitle} · {fullName}
+                  {prefecture.trim() ? ` (${prefecture.trim()})` : ''}
                 </div>
               )}
               <button
@@ -353,7 +352,7 @@ export function EventRegistrationModal({
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
-              <p className="text-[15px] text-stone-600 leading-relaxed">
+              <p className="font-sans text-[16px] font-normal leading-[1.8] text-stone-600">
                 {copy.modal.registerSubtitle}
               </p>
 

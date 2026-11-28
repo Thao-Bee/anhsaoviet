@@ -25,23 +25,30 @@ export function UpcomingEventsSection({
 
   const [leadEvent, ...restEvents] = upcomingItems;
 
+  const sortedByDate = [...upcomingItems].sort((a, b) =>
+    a.dateISO.localeCompare(b.dateISO)
+  );
+  const firstEv = sortedByDate[0];
+  const lastEv = sortedByDate[sortedByDate.length - 1];
+  const formatMonthYear = (ev: CalendarScheduleItem) =>
+    `${String(ev.month).padStart(2, '0')}/${ev.year}`;
+  const dateRangeLabel =
+    formatMonthYear(firstEv) === formatMonthYear(lastEv)
+      ? formatMonthYear(firstEv)
+      : `${formatMonthYear(firstEv)} – ${formatMonthYear(lastEv)}`;
+
   const getLinkedActivity = (item: CalendarScheduleItem) =>
     item.linkedActivityId
       ? activities.find((a) => a.id === item.linkedActivityId)
       : undefined;
 
-  const monthShortLabel = (month: number) => {
-    if (language === 'vi') return `THÁNG ${month}`;
-    if (language === 'ja') return `${month}月`;
-    return new Date(2026, month - 1, 1)
-      .toLocaleString('en-US', { month: 'short' })
-      .toUpperCase();
-  };
+  const monthShortLabel = (month: number) =>
+    language === 'ja' ? `${month}月` : `THÁNG ${month}`;
 
   const leadLinked = getLinkedActivity(leadEvent);
 
   return (
-    <section id="upcoming-events" className="bg-white py-14 sm:py-18">
+    <section id="upcoming-events" className="bg-grid-light py-14 sm:py-18">
       <div className="max-w-[1180px] mx-auto px-4 sm:px-6">
         {/* Section Heading */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-stone-200">
@@ -49,15 +56,15 @@ export function UpcomingEventsSection({
             <p className="text-[15px] uppercase tracking-widest text-emerald-800 font-semibold">
               {copy.sections.upcomingLabel}
             </p>
-            <h2 className="font-serif text-2xl sm:text-3xl lg:text-[36px] font-semibold text-stone-900 mt-1.5 text-balance">
+            <h2 className="font-sans text-[24px] font-bold leading-[1.4] text-stone-900 mt-1.5 text-balance">
               {copy.sections.upcomingTitle}
             </h2>
-            <p className="text-[15px] sm:text-base text-stone-600 mt-2.5 leading-relaxed">
+            <p className="font-sans text-[16px] font-normal leading-[1.8] text-stone-600 mt-2.5">
               {copy.sections.upcomingSubtitle}
             </p>
           </div>
           <div className="text-[15px] text-stone-500 tabular-nums shrink-0">
-            11/2026 – 01/2027
+            {dateRangeLabel}
           </div>
         </div>
 
@@ -100,10 +107,7 @@ export function UpcomingEventsSection({
 
             <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between">
               <div>
-                <div className="text-[15px] uppercase tracking-wider text-[#785c34] font-semibold">
-                  {leadLinked.categoryLabel[language]}
-                </div>
-                <h3 className="mt-2 font-serif text-2xl sm:text-[28px] font-semibold text-stone-900 leading-snug text-balance">
+                <h3 className="font-sans text-[24px] font-bold leading-[1.4] text-stone-900 text-balance">
                   <button
                     type="button"
                     onClick={() => onSelectActivity(leadLinked)}
@@ -112,7 +116,7 @@ export function UpcomingEventsSection({
                     {leadEvent.title[language]}
                   </button>
                 </h3>
-                <p className="mt-3 text-[15px] sm:text-base text-stone-600 leading-relaxed">
+                <p className="mt-3 font-sans text-[16px] font-normal leading-[1.8] text-stone-600">
                   {leadLinked.summary[language]}
                 </p>
 
@@ -209,7 +213,7 @@ export function UpcomingEventsSection({
                       </span>
                     </div>
 
-                    <h3 className="mt-2.5 font-serif text-xl sm:text-[22px] font-semibold text-stone-900 leading-snug text-balance">
+                    <h3 className="mt-2.5 font-sans text-[17.6px] font-bold leading-[1.4] text-stone-900 text-balance">
                       {linked ? (
                         <button
                           type="button"
@@ -224,7 +228,7 @@ export function UpcomingEventsSection({
                     </h3>
 
                     {linked && (
-                      <p className="mt-2 text-[15px] sm:text-base text-stone-600 leading-relaxed line-clamp-2">
+                      <p className="mt-2 font-sans text-[16px] font-normal leading-[1.8] text-stone-600 line-clamp-2">
                         {linked.summary[language]}
                       </p>
                     )}
