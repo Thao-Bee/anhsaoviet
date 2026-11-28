@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Playfair Display", "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    font-size: 16px;
+  }
+
+  html:lang(ja) {
+    font-feature-settings: "palt" 1;
+    letter-spacing: 0.015em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Pumpkin gold (+1px optical growth) interactive hover utility */
+.hover-pumpkin-item {
+  transition:
+    color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hover-pumpkin-item:hover {
+  color: #e07000;
+  transform: scale(1.045);
+}
+
+/* 2px thin pumpkin-gold frame highlight for photo containers */
+.photo-pumpkin-frame {
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  transition:
+    outline-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.photo-pumpkin-frame:hover,
+.group:hover .photo-pumpkin-frame {
+  outline-color: #e07000;
+  box-shadow: 0 0 0 2px #e07000;
+}

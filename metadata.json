@@ -1,0 +1,6 @@
+{
+  "name": "Ánh Sao Việt — Văn Hoá Việt Nam Tại Nhật",
+  "description": "Trang tin tức, hình ảnh hoạt động và lịch sự kiện quảng bá văn hoá Việt Nam tại Nhật Bản của Đội Ánh Sao Việt.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
